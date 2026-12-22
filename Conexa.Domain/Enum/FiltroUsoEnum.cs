@@ -1,8 +1,10 @@
-﻿using System;
-
-public class Class1
+﻿namespace Conexa.Domain.Enum
 {
-	public Class1()
-	{
-	}
+
+    public enum FiltroUsoEnum
+    {
+        Qualquer = 1,
+        Com = 2,
+        Sem = 3
+    }
 }
