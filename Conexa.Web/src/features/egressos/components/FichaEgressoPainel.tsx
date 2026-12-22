@@ -15,6 +15,11 @@ function formatarData(iso: string) {
   return formatoData.format(new Date(iso)).replaceAll(' de ', ' ').replace('.', '')
 }
 
+function descreverEnvio({ status, dataEnvio }: EnvioDoEgresso) {
+  if (dataEnvio) return `Enviado em ${formatarData(dataEnvio)}`
+  return status === StatusEnvio.Pendente ? 'Ainda não foi enviado' : 'Não chegou ao egresso'
+}
+
 const COR_STATUS: Record<StatusEnvio, string> = {
   [StatusEnvio.Pendente]: 'bg-neutro-fundo text-neutro',
   [StatusEnvio.Enviado]: 'bg-alerta-fundo text-alerta',
@@ -25,7 +30,7 @@ const COR_STATUS: Record<StatusEnvio, string> = {
 function Bloco({ titulo, children }: { titulo: string; children: ReactNode }) {
   return (
     <section className="border-b border-dashed border-borda-forte pb-5 last:border-0 last:pb-0">
-      <h3 className="mb-3 font-mono text-[0.68rem] tracking-[0.12em] text-texto-suave uppercase">{titulo}</h3>
+      <h3 className="mb-3 text-xs font-semibold text-texto">{titulo}</h3>
       {children}
     </section>
   )
@@ -46,11 +51,11 @@ function Envio({ envio }: { envio: EnvioDoEgresso }) {
       <span className="absolute top-1.5 left-0 size-2.5 rounded-full border-2 border-aero-400 bg-papel" aria-hidden="true" />
       <div className="flex flex-wrap items-start justify-between gap-2">
         <p className="text-sm font-medium text-aero-800">{envio.formulario}</p>
-        <span className={`rounded-md px-2 py-0.5 text-[0.7rem] font-medium ${COR_STATUS[envio.status]}`}>{rotuloStatusEnvio[envio.status]}</span>
+        <span className={`rounded-md px-2 py-0.5 text-mini font-medium ${COR_STATUS[envio.status]}`}>{rotuloStatusEnvio[envio.status]}</span>
       </div>
       <p className="text-xs text-texto-suave">{envio.disparo}</p>
       <p className="mt-1 text-xs text-texto-suave">
-        {envio.dataEnvio ? `Enviado em ${formatarData(envio.dataEnvio)}` : 'Não chegou ao egresso'}
+        {descreverEnvio(envio)}
         {envio.dataResposta && ` · respondeu em ${formatarData(envio.dataResposta)}`}
         {envio.status === StatusEnvio.Enviado && ` · prazo ${formatarData(envio.dataLimite)}`}
       </p>
@@ -65,20 +70,20 @@ interface FichaEgressoPainelProps {
 }
 
 export function FichaEgressoPainel({ idPessoa, onFechar }: FichaEgressoPainelProps) {
-  const { data: ficha, isPending } = useFichaEgresso(idPessoa)
+  const { data: ficha, isPending, isError, refetch } = useFichaEgresso(idPessoa)
 
   const cabecalho = ficha ? (
     <div>
-      <p className="font-mono text-[0.65rem] tracking-[0.12em] text-texto-suave uppercase">Ficha do egresso</p>
+      <p className="text-xs font-semibold text-texto">Ficha do egresso</p>
       <h2 className="mt-1 text-xl leading-tight font-semibold text-aero-800">{ficha.nome}</h2>
-      <p className="font-mono text-xs text-texto-suave">Matrícula {ficha.matricula}</p>
+      <p className="text-xs text-texto-suave tabular-nums">Matrícula {ficha.matricula}</p>
       <div className="mt-2.5 flex flex-wrap items-center gap-3">
         <SituacaoBadge situacao={ficha.situacao} />
         <ContatoBadge contato={ficha.contato} />
       </div>
     </div>
   ) : (
-    <p className="font-mono text-[0.65rem] tracking-[0.12em] text-texto-suave uppercase">Ficha do egresso</p>
+    <p className="text-xs font-semibold text-texto">Ficha do egresso</p>
   )
 
   return (
@@ -91,7 +96,16 @@ export function FichaEgressoPainel({ idPessoa, onFechar }: FichaEgressoPainelPro
         </div>
       )}
 
-      {!isPending && !ficha && <p className="text-sm text-texto-suave">Egresso não encontrado.</p>}
+      {isError && !ficha && (
+        <p className="rounded-lg bg-perigo-fundo px-4 py-3 text-sm text-perigo">
+          Não foi possível carregar a ficha.{' '}
+          <button type="button" onClick={() => refetch()} className="cursor-pointer font-semibold underline">
+            Tentar de novo
+          </button>
+        </p>
+      )}
+
+      {ficha === null && <p className="text-sm text-texto-suave">Egresso não encontrado.</p>}
 
       {ficha && (
         <div className="space-y-5">
@@ -106,7 +120,7 @@ export function FichaEgressoPainel({ idPessoa, onFechar }: FichaEgressoPainelPro
                 {ficha.telefone}
               </a>
             </div>
-            <p className="mt-3 flex items-start gap-1.5 text-[0.7rem] text-texto-suave">
+            <p className="mt-3 flex items-start gap-1.5 text-mini text-texto-suave">
               <ShieldCheck size={13} className="mt-px shrink-0" aria-hidden="true" />
               Dados pessoais protegidos pela LGPD. Use só para ações do Marketing UGB.
             </p>
@@ -121,7 +135,7 @@ export function FichaEgressoPainel({ idPessoa, onFechar }: FichaEgressoPainelPro
               <Dado rotulo="Unidade">{rotuloUnidade[ficha.curso.unidade]}</Dado>
               <Dado rotulo="Turno">{rotuloTurno[ficha.curso.turno]}</Dado>
               <Dado rotulo="Turma">
-                <span className="font-mono">{ficha.turma.periodoLetivo}</span> · {ficha.turma.periodo}º período
+                <span className="tabular-nums">{ficha.turma.periodoLetivo}</span> · {ficha.turma.periodo}º período
               </Dado>
             </dl>
           </Bloco>
@@ -136,7 +150,7 @@ export function FichaEgressoPainel({ idPessoa, onFechar }: FichaEgressoPainelPro
             ) : (
               <p className="text-sm text-texto-suave">Nenhuma etiqueta pega este egresso.</p>
             )}
-            <p className="mt-2 text-[0.7rem] text-texto-suave">Calculado pelas regras de cada etiqueta: curso, período e situação.</p>
+            <p className="mt-2 text-mini text-texto-suave">Calculado pelas regras de cada etiqueta: curso, período e situação.</p>
           </Bloco>
 
           <Bloco titulo="Formulários recebidos">

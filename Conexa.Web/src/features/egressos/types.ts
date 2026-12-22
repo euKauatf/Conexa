@@ -24,6 +24,7 @@ export interface FiltroEgressos {
 
 export interface ResumoEgressos {
   total: number
+  totalGeral: number
   porSituacao: Record<Situacao, number>
 }
 
