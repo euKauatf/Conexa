@@ -11,6 +11,7 @@ interface TabelaDaListaProps {
   rotulo: string
   colunas: ColunaDaLista[]
   carregando: boolean
+  compacta?: boolean
   vazio?: ReactNode
   rodape?: ReactNode
   children: ReactNode
@@ -18,7 +19,12 @@ interface TabelaDaListaProps {
 
 const LINHAS_DO_ESQUELETO = 6
 
-export function TabelaDaLista({ rotulo, colunas, carregando, vazio, rodape, children }: TabelaDaListaProps) {
+function espacoDaColuna(centralizada?: boolean, compacta?: boolean) {
+  if (centralizada) return 'px-2 text-center'
+  return compacta ? 'px-2.5 first:pl-4' : 'px-4'
+}
+
+export function TabelaDaLista({ rotulo, colunas, carregando, compacta, vazio, rodape, children }: TabelaDaListaProps) {
   return (
     <div className="overflow-hidden rounded-lg border border-borda bg-ficha shadow-cartao">
       <div className="relative overflow-x-auto">
@@ -29,7 +35,7 @@ export function TabelaDaLista({ rotulo, colunas, carregando, vazio, rodape, chil
                 <th
                   key={titulo}
                   scope="col"
-                  className={`py-2.5 text-xs font-semibold whitespace-nowrap text-aero-800 ${centralizada ? 'px-2 text-center' : 'px-4'}`}
+                  className={`py-2.5 text-xs font-semibold whitespace-nowrap text-aero-800 ${espacoDaColuna(centralizada, compacta)}`}
                 >
                   {oculta ? <span className="sr-only">{titulo}</span> : titulo}
                 </th>
