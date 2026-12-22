@@ -5,6 +5,7 @@ import type { PaginaRequest, PaginaResultado } from '@/shared/types/paginacao'
 import { ErroDeCampo, ErroDeRegra } from '@/shared/utils/erros'
 import { normalizar } from '@/shared/utils/texto'
 import { textoSemFormatacao } from '@/shared/utils/textoRico'
+import { mesmoConteudo } from '../regras'
 import type {
   EtiquetaOpcao,
   FaixaUsos,
@@ -60,14 +61,9 @@ function formulariosDa(idPergunta: number): FormularioDaPergunta[] {
     }))
 }
 
-function mesmaResposta(a: Omit<NovaPergunta, 'idsEtiquetas' | 'ajuda'>, b: Omit<NovaPergunta, 'idsEtiquetas' | 'ajuda'>): boolean {
-  return (
-    a.texto === b.texto &&
-    a.tipo === b.tipo &&
-    a.obrigatoria === b.obrigatoria &&
-    JSON.stringify(a.opcoes) === JSON.stringify(b.opcoes) &&
-    JSON.stringify(a.escala ?? null) === JSON.stringify(b.escala ?? null)
-  )
+function enunciadoRepetido(texto: string, ignorar?: number): boolean {
+  const chave = normalizar(textoSemFormatacao(texto))
+  return perguntas.some((p) => p.ativa && p.idPergunta !== ignorar && normalizar(textoSemFormatacao(p.texto)) === chave)
 }
 
 function ligarEtiquetas(idPergunta: number, idsEtiquetas: number[]) {
@@ -77,31 +73,61 @@ function ligarEtiquetas(idPergunta: number, idsEtiquetas: number[]) {
   }
 }
 
+function inserir(dados: NovaPergunta): PerguntaCriadaInfo {
+  const idPergunta = Math.max(0, ...perguntas.map((p) => p.idPergunta)) + 1
+  const { idsEtiquetas, ...pergunta } = dados
+  perguntas.push({ ...pergunta, idPergunta, ativa: true, dataCriacao: new Date().toISOString() })
+  ligarEtiquetas(idPergunta, idsEtiquetas)
+  return { ...dados, idPergunta }
+}
+
+function criarNovaVersao(anterior: PerguntaDoBanco, dados: NovaPergunta): PerguntaCriadaInfo {
+  const formulariosAbertos = formulariosDa(anterior.idPergunta)
+    .filter((f) => !f.disparado)
+    .map((f) => f.idFormulario)
+  const nova = inserir(dados)
+  for (const vinculo of formularioPerguntas) {
+    if (vinculo.idPergunta === anterior.idPergunta && formulariosAbertos.includes(vinculo.idFormulario)) {
+      vinculo.idPergunta = nova.idPergunta
+    }
+  }
+  anterior.ativa = false
+  return nova
+}
+
+function filtrar(filtro: FiltroPerguntas): PerguntaItem[] {
+  const termo = normalizar(filtro.busca)
+
+  return perguntas
+    .filter((p) => p.ativa === (filtro.situacao === 'ativas'))
+    .map(montarItem)
+    .filter((p) => !termo || normalizar(textoSemFormatacao(p.texto)).includes(termo))
+    .filter((p) => filtro.tipos.length === 0 || filtro.tipos.includes(p.tipo))
+    .filter((p) => filtro.idsEtiquetas.length === 0 || p.etiquetas.some((e) => filtro.idsEtiquetas.includes(e.idEtiqueta)))
+    .filter((p) => passaNaFaixa(p.usosEmFormularios, filtro.usos))
+}
+
 export class PerguntasMockService implements PerguntasService {
   async listar(filtro: FiltroPerguntas, pagina: PaginaRequest): Promise<PaginaResultado<PerguntaItem>> {
     await simularAtraso()
-    const termo = normalizar(filtro.busca)
-
-    const filtradas = perguntas
-      .map(montarItem)
-      .filter((p) => !termo || normalizar(`${textoSemFormatacao(p.texto)} ${p.ajuda ?? ''}`).includes(termo))
-      .filter((p) => filtro.tipo === undefined || p.tipo === filtro.tipo)
-      .filter((p) => filtro.idsEtiquetas.length === 0 || p.etiquetas.some((e) => filtro.idsEtiquetas.includes(e.idEtiqueta)))
-      .filter((p) => passaNaFaixa(p.usosEmFormularios, filtro.usos))
-      .sort((a, b) => b.dataCriacao.localeCompare(a.dataCriacao))
-
-    return paginar(filtradas, pagina)
+    return paginar(
+      filtrar(filtro).sort((a, b) => b.dataCriacao.localeCompare(a.dataCriacao)),
+      pagina,
+    )
   }
 
-  async obterResumo(): Promise<ResumoPerguntas> {
+  async obterResumo(filtro: FiltroPerguntas): Promise<ResumoPerguntas> {
     await simularAtraso()
-    const itens = perguntas.map(montarItem)
+    const deTodosOsTipos = filtrar({ ...filtro, tipos: [] })
+    const porTipo = Object.fromEntries(
+      Object.values(TipoPergunta).map((tipo) => [tipo, deTodosOsTipos.filter((p) => p.tipo === tipo).length]),
+    ) as Record<TipoPergunta, number>
 
     return {
-      total: itens.length,
-      deEscolha: itens.filter((p) => p.tipo === TipoPergunta.EscolhaUnica || p.tipo === TipoPergunta.MultiplaEscolha).length,
-      textoLivre: itens.filter((p) => p.tipo === TipoPergunta.TextoLivre).length,
-      semUso: itens.filter((p) => p.usosEmFormularios === 0).length,
+      total: filtrar(filtro).length,
+      totalGeral: perguntas.filter((p) => p.ativa === (filtro.situacao === 'ativas')).length,
+      porTipo,
+      semUso: filtrar({ ...filtro, usos: 'nenhum' }).length,
     }
   }
 
@@ -109,26 +135,14 @@ export class PerguntasMockService implements PerguntasService {
     await simularAtraso()
     return {
       etiquetas: etiquetas.map(paraOpcao),
-      perguntas: perguntas.map(({ idPergunta, texto, tipo }) => ({ idPergunta, texto, tipo })),
+      perguntas: perguntas.filter((p) => p.ativa).map(({ idPergunta, texto, tipo }) => ({ idPergunta, texto, tipo })),
     }
   }
 
   async criar(dados: NovaPergunta): Promise<PerguntaCriadaInfo> {
     await simularAtraso(600)
-
-    const chave = normalizar(textoSemFormatacao(dados.texto))
-    const repetida = perguntas.some((p) => normalizar(textoSemFormatacao(p.texto)) === chave)
-    if (repetida) throw new ErroDeCampo('texto', 'Já existe uma pergunta com esse enunciado.')
-
-    const idPergunta = Math.max(0, ...perguntas.map((p) => p.idPergunta)) + 1
-    const { idsEtiquetas, ...pergunta } = dados
-    perguntas.push({ ...pergunta, idPergunta, dataCriacao: new Date().toISOString() })
-
-    for (const etiqueta of etiquetas) {
-      if (idsEtiquetas.includes(etiqueta.idEtiqueta)) etiqueta.idsPerguntas.push(idPergunta)
-    }
-
-    return { ...dados, idPergunta }
+    if (enunciadoRepetido(dados.texto)) throw new ErroDeCampo('texto', 'Já existe uma pergunta com esse enunciado.')
+    return inserir(dados)
   }
 
   async obter(idPergunta: number): Promise<PerguntaEdicao | null> {
@@ -138,12 +152,12 @@ export class PerguntasMockService implements PerguntasService {
     return {
       idPergunta,
       texto: pergunta.texto,
-      ajuda: pergunta.ajuda,
       tipo: pergunta.tipo,
       obrigatoria: pergunta.obrigatoria,
       opcoes: [...pergunta.opcoes],
       escala: pergunta.escala ? { ...pergunta.escala } : undefined,
       idsEtiquetas: etiquetas.filter((e) => e.idsPerguntas.includes(idPergunta)).map((e) => e.idEtiqueta),
+      ativa: pergunta.ativa,
       formularios: formulariosDa(idPergunta),
     }
   }
@@ -153,20 +167,26 @@ export class PerguntasMockService implements PerguntasService {
     const pergunta = perguntas.find((p) => p.idPergunta === idPergunta)
     if (!pergunta) throw new ErroDeRegra('Essa pergunta não existe mais.')
 
-    const travada = formulariosDa(idPergunta).some((f) => f.disparado)
-    if (travada && !mesmaResposta(pergunta, dados)) {
-      throw new ErroDeRegra('Essa pergunta já foi enviada aos egressos. Só dá para mudar o texto de apoio e as etiquetas.')
-    }
+    if (enunciadoRepetido(dados.texto, idPergunta)) throw new ErroDeCampo('texto', 'Já existe uma pergunta com esse enunciado.')
 
-    const chave = normalizar(textoSemFormatacao(dados.texto))
-    const repetida = perguntas.some((p) => p.idPergunta !== idPergunta && normalizar(textoSemFormatacao(p.texto)) === chave)
-    if (repetida) throw new ErroDeCampo('texto', 'Já existe uma pergunta com esse enunciado.')
+    const jaEnviada = formulariosDa(idPergunta).some((f) => f.disparado)
+    if (jaEnviada && !mesmoConteudo(pergunta, dados)) return criarNovaVersao(pergunta, dados)
 
     const { idsEtiquetas, ...campos } = dados
-    Object.assign(pergunta, { ...campos, ajuda: campos.ajuda, escala: campos.escala })
+    Object.assign(pergunta, { ...campos, escala: campos.escala })
     ligarEtiquetas(idPergunta, idsEtiquetas)
 
     return { ...dados, idPergunta }
+  }
+
+  async mudarAtivacao(idPergunta: number, ativa: boolean): Promise<void> {
+    await simularAtraso(400)
+    const pergunta = perguntas.find((p) => p.idPergunta === idPergunta)
+    if (!pergunta) throw new ErroDeRegra('Essa pergunta não existe mais.')
+    if (ativa && enunciadoRepetido(pergunta.texto, idPergunta)) {
+      throw new ErroDeRegra('Já existe uma pergunta ativa com esse mesmo enunciado. Desative a outra antes de reativar esta.')
+    }
+    pergunta.ativa = ativa
   }
 
   async excluir(idPergunta: number): Promise<void> {

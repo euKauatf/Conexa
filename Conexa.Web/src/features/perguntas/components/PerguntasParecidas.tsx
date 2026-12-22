@@ -34,14 +34,14 @@ export function PerguntasParecidas({ texto, perguntas, onUsar }: PerguntasPareci
       <p className="mt-0.5 mb-2.5 text-xs text-texto-suave">Confira antes de criar, para não ter duas perguntas que querem dizer a mesma coisa.</p>
       <ul className="space-y-1.5">
         {parecidas.map(({ pergunta, nota }) => (
-          <li key={pergunta.idPergunta} className="flex items-center gap-3 rounded-md border border-borda bg-white px-3 py-2">
+          <li key={pergunta.idPergunta} className="flex items-center gap-3 rounded-md border border-borda bg-campo px-3 py-2">
             <div className="min-w-0 flex-1">
               <p className="text-sm leading-snug text-texto">
                 <TextoRico texto={pergunta.texto} />
               </p>
               <div className="mt-1 flex items-center gap-2">
                 <TipoPerguntaBadge tipo={pergunta.tipo} />
-                <span className={`text-[0.7rem] font-medium ${nota >= MINIMO_QUASE_IGUAL ? 'text-perigo' : 'text-texto-suave'}`}>
+                <span className={`text-mini font-medium ${nota >= MINIMO_QUASE_IGUAL ? 'text-perigo' : 'text-texto-suave'}`}>
                   {nota >= MINIMO_QUASE_IGUAL ? 'Quase igual' : 'Parecida'}
                 </span>
               </div>
@@ -50,7 +50,7 @@ export function PerguntasParecidas({ texto, perguntas, onUsar }: PerguntasPareci
               <button
                 type="button"
                 onClick={() => onUsar(pergunta.idPergunta)}
-                className="shrink-0 cursor-pointer rounded-md border border-borda-forte bg-white px-2.5 py-1.5 text-xs font-semibold text-aero-800 transition-colors hover:border-aero-400 hover:bg-aero-50"
+                className="shrink-0 cursor-pointer rounded-md border border-borda-forte bg-campo px-2.5 py-1.5 text-xs font-semibold text-aero-800 transition-colors hover:border-aero-400 hover:bg-aero-50"
               >
                 Usar esta
               </button>

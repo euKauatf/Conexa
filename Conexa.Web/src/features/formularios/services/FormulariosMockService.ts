@@ -62,6 +62,12 @@ function disparosDo(idFormulario: number): number {
   return disparos.filter((d) => d.idFormulario === idFormulario).length
 }
 
+function exigirPerguntas({ status, idsPerguntas }: Pick<NovoFormulario, 'status' | 'idsPerguntas'>) {
+  if (status !== StatusFormulario.Rascunho && idsPerguntas.length === 0) {
+    throw new ErroDeRegra('Adicione pelo menos uma pergunta antes de publicar.')
+  }
+}
+
 function ligarEtiquetas(idFormulario: number, idsEtiquetas: number[]) {
   for (const etiqueta of etiquetas) {
     const outros = etiqueta.idsFormularios.filter((id) => id !== idFormulario)
@@ -69,33 +75,37 @@ function ligarEtiquetas(idFormulario: number, idsEtiquetas: number[]) {
   }
 }
 
+function filtrar(filtro: FiltroFormularios): FormularioItem[] {
+  const termo = filtro.busca.trim()
+
+  return formularios
+    .map(montarItem)
+    .map((item) => ({ item, nota: termo ? pontuarBusca(termo, `${item.titulo} ${item.descricao ?? ''}`) : 1 }))
+    .filter(({ nota }) => nota > 0)
+    .filter(({ item }) => filtro.status.length === 0 || filtro.status.includes(item.status))
+    .filter(({ item }) => filtro.idEtiqueta === undefined || item.etiquetas.some((e) => e.idEtiqueta === filtro.idEtiqueta))
+    .filter(({ item }) => passaNosDisparos(item.quantidadeDisparos, filtro.disparos))
+    .sort((a, b) => b.nota - a.nota || b.item.dataCriacao.localeCompare(a.item.dataCriacao))
+    .map(({ item }) => item)
+}
+
 export class FormulariosMockService implements FormulariosService {
   async listar(filtro: FiltroFormularios, pagina: PaginaRequest): Promise<PaginaResultado<FormularioItem>> {
     await simularAtraso()
-    const termo = filtro.busca.trim()
-
-    const filtrados = formularios
-      .map(montarItem)
-      .map((item) => ({ item, nota: termo ? pontuarBusca(termo, `${item.titulo} ${item.descricao ?? ''}`) : 1 }))
-      .filter(({ nota }) => nota > 0)
-      .filter(({ item }) => filtro.status.length === 0 || filtro.status.includes(item.status))
-      .filter(({ item }) => filtro.idEtiqueta === undefined || item.etiquetas.some((e) => e.idEtiqueta === filtro.idEtiqueta))
-      .filter(({ item }) => passaNosDisparos(item.quantidadeDisparos, filtro.disparos))
-      .sort((a, b) => b.nota - a.nota || b.item.dataCriacao.localeCompare(a.item.dataCriacao))
-      .map(({ item }) => item)
-
-    return paginar(filtrados, pagina)
+    return paginar(filtrar(filtro), pagina)
   }
 
-  async obterResumo(): Promise<ResumoFormularios> {
+  async obterResumo(filtro: FiltroFormularios): Promise<ResumoFormularios> {
     await simularAtraso()
-    const itens = formularios.map(montarItem)
+    const porStatus = filtrar({ ...filtro, status: [] })
 
     return {
-      total: itens.length,
-      publicados: itens.filter((f) => f.status === StatusFormulario.Publicado).length,
-      rascunhos: itens.filter((f) => f.status === StatusFormulario.Rascunho).length,
-      nuncaDisparados: itens.filter((f) => f.quantidadeDisparos === 0).length,
+      total: filtrar(filtro).length,
+      totalGeral: formularios.length,
+      publicados: porStatus.filter((f) => f.status === StatusFormulario.Publicado).length,
+      rascunhos: porStatus.filter((f) => f.status === StatusFormulario.Rascunho).length,
+      arquivados: porStatus.filter((f) => f.status === StatusFormulario.Arquivado).length,
+      nuncaDisparados: filtrar({ ...filtro, disparos: 'nunca' }).length,
     }
   }
 
@@ -106,13 +116,13 @@ export class FormulariosMockService implements FormulariosService {
       perguntas: perguntas.map((p) => ({
         idPergunta: p.idPergunta,
         texto: p.texto,
-        ajuda: p.ajuda,
         tipo: p.tipo,
         obrigatoria: p.obrigatoria,
         opcoes: p.opcoes,
         escala: p.escala,
         idsEtiquetas: etiquetas.filter((e) => e.idsPerguntas.includes(p.idPergunta)).map((e) => e.idEtiqueta),
         usosEmFormularios: formularioPerguntas.filter((f) => f.idPergunta === p.idPergunta).length,
+        ativa: p.ativa,
       })),
       etiquetas: etiquetas.map(paraOpcao),
     }
@@ -120,6 +130,7 @@ export class FormulariosMockService implements FormulariosService {
 
   async criar(dados: NovoFormulario): Promise<FormularioCriadoInfo> {
     await simularAtraso(600)
+    exigirPerguntas(dados)
 
     const repetido = formularios.some((f) => normalizar(f.titulo) === normalizar(dados.titulo))
     if (repetido) throw new ErroDeCampo('titulo', 'Já existe um formulário com esse título.')
@@ -163,6 +174,8 @@ export class FormulariosMockService implements FormulariosService {
     const formulario = formularios.find((f) => f.idFormulario === idFormulario)
     if (!formulario) throw new ErroDeRegra('Esse formulário não existe mais.')
 
+    exigirPerguntas(dados)
+
     const disparado = disparosDo(idFormulario) > 0
     if (disparado && JSON.stringify(perguntasDo(idFormulario)) !== JSON.stringify(dados.idsPerguntas)) {
       throw new ErroDeRegra('Esse formulário já foi disparado. As perguntas e a ordem delas não podem mudar.')
@@ -194,9 +207,7 @@ export class FormulariosMockService implements FormulariosService {
     if (status === StatusFormulario.Rascunho && disparosDo(idFormulario) > 0) {
       throw new ErroDeRegra('Um formulário já disparado não pode voltar para rascunho.')
     }
-    if (status === StatusFormulario.Publicado && perguntasDo(idFormulario).length === 0) {
-      throw new ErroDeRegra('Adicione pelo menos uma pergunta antes de publicar.')
-    }
+    exigirPerguntas({ status, idsPerguntas: perguntasDo(idFormulario) })
     formulario.status = status
   }
 

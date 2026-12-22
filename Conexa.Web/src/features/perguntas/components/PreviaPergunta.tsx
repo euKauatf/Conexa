@@ -4,7 +4,6 @@ import type { EscalaNota } from '../types'
 
 interface PreviaPerguntaProps {
   texto: string
-  ajuda?: string
   tipo?: TipoPergunta
   obrigatoria: boolean
   opcoes: string[]
@@ -22,7 +21,7 @@ function Resposta({ tipo, opcoes, escala }: Pick<PreviaPerguntaProps, 'tipo' | '
       <ul className="space-y-2">
         {opcoes.map((opcao, i) => (
           <li key={i} className="flex items-center gap-2.5 text-sm">
-            <span aria-hidden="true" className={`size-4 shrink-0 border-2 border-aero-400 bg-white ${multipla ? 'rounded-[4px]' : 'rounded-full'}`} />
+            <span aria-hidden="true" className={`size-4 shrink-0 border-2 border-aero-400 bg-campo ${multipla ? 'rounded-[4px]' : 'rounded-full'}`} />
             <span className={opcao.trim() ? 'text-texto' : 'text-texto-suave italic'}>{opcao.trim() || `Opção ${i + 1}`}</span>
           </li>
         ))}
@@ -38,14 +37,14 @@ function Resposta({ tipo, opcoes, escala }: Pick<PreviaPerguntaProps, 'tipo' | '
           {notas.map((nota) => (
             <span
               key={nota}
-              className="grid size-7 place-items-center rounded-md border border-borda-forte bg-white font-mono text-xs text-aero-800"
+              className="grid size-7 place-items-center rounded-md border border-borda-forte bg-campo font-mono text-xs text-aero-800"
             >
               {nota}
             </span>
           ))}
         </div>
         {(escala.rotuloMinimo.trim() || escala.rotuloMaximo.trim()) && (
-          <div className="mt-1.5 flex justify-between gap-3 text-[0.7rem] text-texto-suave">
+          <div className="mt-1.5 flex justify-between gap-3 text-mini text-texto-suave">
             <span>{escala.rotuloMinimo.trim()}</span>
             <span className="text-right">{escala.rotuloMaximo.trim()}</span>
           </div>
@@ -58,7 +57,7 @@ function Resposta({ tipo, opcoes, escala }: Pick<PreviaPerguntaProps, 'tipo' | '
     return (
       <div className="flex gap-2">
         {['Sim', 'Não'].map((r) => (
-          <span key={r} className="rounded-full border border-borda-forte bg-white px-4 py-1 text-sm text-aero-800">
+          <span key={r} className="rounded-full border border-borda-forte bg-campo px-4 py-1 text-sm text-aero-800">
             {r}
           </span>
         ))}
@@ -67,13 +66,13 @@ function Resposta({ tipo, opcoes, escala }: Pick<PreviaPerguntaProps, 'tipo' | '
   }
 
   return (
-    <div className="h-16 rounded-md border border-borda-forte bg-white px-3 py-2 text-xs text-texto-suave">
+    <div className="h-16 rounded-md border border-borda-forte bg-campo px-3 py-2 text-xs text-texto-suave">
       Resposta do egresso…
     </div>
   )
 }
 
-export function PreviaPergunta({ texto, ajuda, tipo, obrigatoria, opcoes, escala }: PreviaPerguntaProps) {
+export function PreviaPergunta({ texto, tipo, obrigatoria, opcoes, escala }: PreviaPerguntaProps) {
   return (
     <div>
       <p className="text-[0.95rem] leading-snug text-texto">
@@ -84,7 +83,6 @@ export function PreviaPergunta({ texto, ajuda, tipo, obrigatoria, opcoes, escala
           </span>
         )}
       </p>
-      {ajuda?.trim() && <p className="mt-1 text-xs text-texto-suave">{ajuda.trim()}</p>}
       <div className="mt-3.5">
         <Resposta tipo={tipo} opcoes={opcoes} escala={escala} />
       </div>

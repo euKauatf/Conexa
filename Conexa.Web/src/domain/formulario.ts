@@ -54,7 +54,7 @@ export interface EscalaNota {
 }
 
 export interface PerguntaDoBanco extends PerguntaResumo {
-  ajuda?: string
+  ativa: boolean
   obrigatoria: boolean
   opcoes: string[]
   escala?: EscalaNota

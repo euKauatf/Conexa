@@ -12,7 +12,7 @@ import type {
 
 export interface FormulariosService {
   listar(filtro: FiltroFormularios, pagina: PaginaRequest): Promise<PaginaResultado<FormularioItem>>
-  obterResumo(): Promise<ResumoFormularios>
+  obterResumo(filtro: FiltroFormularios): Promise<ResumoFormularios>
   obterOpcoes(): Promise<OpcoesFormulario>
   criar(dados: NovoFormulario): Promise<FormularioCriadoInfo>
   obter(idFormulario: number): Promise<FormularioEdicao | null>

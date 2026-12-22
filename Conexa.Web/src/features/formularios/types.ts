@@ -1,18 +1,18 @@
 import type { EscalaNota, StatusFormulario, TipoPergunta } from '@/domain'
-import type { EtiquetaOpcao } from '@/features/perguntas/types'
+import type { EtiquetaOpcao } from '@/features/etiquetas/types'
 
-export type { EtiquetaOpcao } from '@/features/perguntas/types'
+export type { EtiquetaOpcao } from '@/features/etiquetas/types'
 
 export interface PerguntaDisponivel {
   idPergunta: number
   texto: string
-  ajuda?: string
   tipo: TipoPergunta
   obrigatoria: boolean
   opcoes: string[]
   escala?: EscalaNota
   idsEtiquetas: number[]
   usosEmFormularios: number
+  ativa: boolean
 }
 
 export interface OpcoesFormulario {
@@ -65,8 +65,10 @@ export interface FormularioItem {
 
 export interface ResumoFormularios {
   total: number
+  totalGeral: number
   publicados: number
   rascunhos: number
+  arquivados: number
   nuncaDisparados: number
 }
 
