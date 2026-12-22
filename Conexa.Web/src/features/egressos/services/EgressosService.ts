@@ -3,7 +3,7 @@ import type { EgressoResumo, FichaEgresso, FiltroEgressos, OpcoesEgressos, Resum
 
 export interface EgressosService {
   listar(filtro: FiltroEgressos, pagina: PaginaRequest): Promise<PaginaResultado<EgressoResumo>>
-  obterResumo(): Promise<ResumoEgressos>
+  obterResumo(filtro: FiltroEgressos): Promise<ResumoEgressos>
   obterOpcoes(): Promise<OpcoesEgressos>
   obterFicha(idPessoa: number): Promise<FichaEgresso | null>
 }

@@ -10,7 +10,7 @@ interface EditorDeOpcoesProps {
 }
 
 const classeBotao =
-  'grid size-8 shrink-0 cursor-pointer place-items-center rounded-md text-texto-suave transition-colors hover:bg-white hover:text-aero-800 disabled:cursor-default disabled:opacity-30'
+  'grid size-8 shrink-0 cursor-pointer place-items-center rounded-md text-texto-suave transition-colors hover:bg-campo hover:text-aero-800 disabled:cursor-default disabled:opacity-30'
 
 export function EditorDeOpcoes({ opcoes, onChange, multipla, invalido }: EditorDeOpcoesProps) {
   function trocar(indice: number, texto: string) {

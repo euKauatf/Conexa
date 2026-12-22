@@ -2,7 +2,9 @@ import { useState, type CSSProperties, type FormEvent, type ReactNode } from 're
 import { CircleAlert, LoaderCircle, RotateCcw, Save } from 'lucide-react'
 import { rotuloSituacao, rotuloStatusFormulario, rotuloTipoEtiqueta, rotuloTipoPergunta, Situacao } from '@/domain'
 import { Campo } from '@/shared/components/Campo'
+import { ConfirmarSaida } from '@/shared/components/ConfirmarSaida'
 import { classeEntrada } from '@/shared/components/estilos'
+import { FalhaAoCarregar } from '@/shared/components/FalhaAoCarregar'
 import { SecaoFormulario } from '@/shared/components/SecaoFormulario'
 import { SeletorDeChips } from '@/shared/components/SeletorDeChips'
 import { SeletorPesquisavel } from '@/shared/components/SeletorPesquisavel'
@@ -11,6 +13,7 @@ import { semChave } from '@/shared/utils/objeto'
 import { plural } from '@/shared/utils/texto'
 import { textoSemFormatacao } from '@/shared/utils/textoRico'
 import { useOpcoesEtiqueta } from '../hooks/useOpcoesEtiqueta'
+import { rascunhoMudou } from '../rascunho'
 import type { ErrosEtiqueta, NovaEtiqueta, RascunhoEtiqueta } from '../types'
 import { LIMITE_DESCRICAO, LIMITE_TITULO, validarEtiqueta } from '../validacao'
 import { EtiquetaVisual } from './EtiquetaVisual'
@@ -47,9 +50,22 @@ export function FormularioDeEtiqueta({ inicial, textoBotao, rotuloLimpar, aviso,
 
   const cursos = opcoes.data?.cursos ?? []
   const nomesDosCursos = cursos.filter((c) => rascunho.idsCursos.includes(c.idCurso)).map((c) => c.nome)
+  const quantidadeDeCursos = plural(rascunho.idsCursos.length, 'curso', 'cursos')
   const resumoDosCursos =
-    nomesDosCursos.length === 0 ? undefined : nomesDosCursos.length === 1 ? nomesDosCursos[0] : `${nomesDosCursos.length} cursos`
+    rascunho.idsCursos.length === 0 ? undefined : nomesDosCursos.length === 1 ? nomesDosCursos[0] : quantidadeDeCursos
+  const textoDosCursos = rascunho.idsCursos.length === 0 ? 'Todos' : nomesDosCursos.join(', ') || quantidadeDeCursos
   const subtituloDaPrevia = [rascunho.tipo && rotuloTipoEtiqueta[rascunho.tipo], resumoDosCursos].filter(Boolean).join(' · ')
+
+  const perguntasDesativadas = (opcoes.data?.perguntas ?? []).filter((p) => !p.ativa && rascunho.idsPerguntas.includes(p.idPergunta)).length
+  const textoDasPerguntas = [
+    plural(rascunho.idsPerguntas.length - perguntasDesativadas, 'vinculada', 'vinculadas'),
+    perguntasDesativadas > 0 && plural(perguntasDesativadas, 'desativada', 'desativadas'),
+  ]
+    .filter(Boolean)
+    .join(' + ')
+
+  const temPublicoMarcado = rascunho.idsCursos.length > 0 || rascunho.periodosLetivos.length > 0
+  const temVinculoMarcado = rascunho.idsFormularios.length > 0 || rascunho.idsPerguntas.length > 0
 
   function atualizar<K extends keyof RascunhoEtiqueta>(campo: K, valor: RascunhoEtiqueta[K]) {
     setRascunho((atual) => ({ ...atual, [campo]: valor }))
@@ -96,6 +112,8 @@ export function FormularioDeEtiqueta({ inicial, textoBotao, rotuloLimpar, aviso,
 
   return (
     <>
+      <ConfirmarSaida ativo={!salvando && rascunhoMudou(rascunho, inicial)} />
+
       {erroGeral && (
         <p role="alert" className="flex items-center gap-2 rounded-lg bg-perigo-fundo px-4 py-3 text-sm text-perigo">
           <CircleAlert size={18} aria-hidden="true" />
@@ -106,14 +124,14 @@ export function FormularioDeEtiqueta({ inicial, textoBotao, rotuloLimpar, aviso,
     <form noValidate onSubmit={enviar} className="grid items-start gap-6 xl:grid-cols-[minmax(0,1fr)_19rem]">
       <div className="space-y-5">
         {aviso}
-        <SecaoFormulario numero={1} titulo="Identificação" descricao="Como a etiqueta aparece no sistema." cor="var(--color-div-6)">
+        <SecaoFormulario numero={1} titulo="Identificação" descricao="Como a etiqueta aparece no sistema.">
           <Campo
             id="titulo"
             rotulo="Título"
             obrigatorio
             erro={erros.titulo}
             extra={
-              <span className="font-mono text-[0.68rem] font-normal text-texto-suave">
+              <span className="text-xs font-normal text-texto-suave tabular-nums">
                 {rascunho.titulo.length}/{LIMITE_TITULO}
               </span>
             }
@@ -146,7 +164,7 @@ export function FormularioDeEtiqueta({ inicial, textoBotao, rotuloLimpar, aviso,
             erro={erros.descricao}
             ajuda="Explique quando usar a etiqueta, para o resto da equipe."
             extra={
-              <span className="font-mono text-[0.68rem] font-normal text-texto-suave">
+              <span className="text-xs font-normal text-texto-suave tabular-nums">
                 {rascunho.descricao.length}/{LIMITE_DESCRICAO}
               </span>
             }
@@ -165,7 +183,7 @@ export function FormularioDeEtiqueta({ inicial, textoBotao, rotuloLimpar, aviso,
           </Campo>
         </SecaoFormulario>
 
-        <SecaoFormulario numero={2} titulo="Público" descricao="Para quais egressos a etiqueta faz sentido." cor="var(--color-div-4)">
+        <SecaoFormulario numero={2} titulo="Público" descricao="Para quais egressos a etiqueta faz sentido.">
           <Campo
             id="situacoes"
             rotulo="Situações"
@@ -197,79 +215,100 @@ export function FormularioDeEtiqueta({ inicial, textoBotao, rotuloLimpar, aviso,
             )}
           </Campo>
 
-          <Campo id="cursos" rotulo="Cursos específicos" ajuda="Sem nenhum marcado, vale para todos os cursos.">
-            {(atributos) => (
-              <SeletorPesquisavel
-                atributos={atributos}
-                placeholder="Pesquisar cursos"
-                carregando={opcoes.isPending}
-                itens={cursos.map((c) => ({ id: c.idCurso, titulo: c.nome }))}
-                selecionados={rascunho.idsCursos}
-                onChange={(ids) => atualizar('idsCursos', ids)}
-              />
-            )}
-          </Campo>
+          {opcoes.isLoadingError ? (
+            <FalhaAoCarregar
+              mensagem="Não foi possível carregar os cursos e períodos."
+              detalhe={temPublicoMarcado ? 'O que já estava marcado continua valendo.' : 'Se salvar assim, a etiqueta vale para todos os cursos e períodos.'}
+              onTentarDeNovo={() => opcoes.refetch()}
+            />
+          ) : (
+            <>
+              <Campo id="cursos" rotulo="Cursos específicos" ajuda="Sem nenhum marcado, vale para todos os cursos.">
+                {(atributos) => (
+                  <SeletorPesquisavel
+                    atributos={atributos}
+                    placeholder="Pesquisar cursos"
+                    carregando={opcoes.isPending}
+                    itens={cursos.map((c) => ({ id: c.idCurso, titulo: c.nome }))}
+                    selecionados={rascunho.idsCursos}
+                    onChange={(ids) => atualizar('idsCursos', ids)}
+                  />
+                )}
+              </Campo>
 
-          <Campo id="periodos" rotulo="Períodos letivos" grupo ajuda="Sem nenhum marcado, vale para todos os períodos.">
-            {() =>
-              opcoes.isPending ? (
-                <div className="h-8 w-64 animate-pulse rounded-full bg-papel-3" />
-              ) : (
-                <SeletorDeChips
-                  opcoes={(opcoes.data?.periodosLetivos ?? []).map((p) => ({ valor: p, rotulo: p }))}
-                  selecionados={rascunho.periodosLetivos}
-                  onChange={(periodos) => atualizar('periodosLetivos', periodos)}
-                />
-              )
-            }
-          </Campo>
+              <Campo id="periodos" rotulo="Períodos letivos" grupo ajuda="Sem nenhum marcado, vale para todos os períodos.">
+                {() =>
+                  opcoes.isPending ? (
+                    <div className="h-8 w-64 animate-pulse rounded-full bg-papel-3" />
+                  ) : (
+                    <SeletorDeChips
+                      opcoes={(opcoes.data?.periodosLetivos ?? []).map((p) => ({ valor: p, rotulo: p }))}
+                      selecionados={rascunho.periodosLetivos}
+                      onChange={(periodos) => atualizar('periodosLetivos', periodos)}
+                    />
+                  )
+                }
+              </Campo>
+            </>
+          )}
         </SecaoFormulario>
 
         <SecaoFormulario
           numero={3}
           titulo="Vínculos"
           descricao="Já deixe a etiqueta presa a formulários e perguntas, se quiser."
-          cor="var(--color-div-2)"
         >
-          <Campo id="formularios" rotulo="Formulários">
-            {(atributos) => (
-              <SeletorPesquisavel
-                atributos={atributos}
-                placeholder="Pesquisar formulários"
-                carregando={opcoes.isPending}
-                itens={(opcoes.data?.formularios ?? []).map((f) => ({
-                  id: f.idFormulario,
-                  titulo: f.titulo,
-                  detalhe: `${rotuloStatusFormulario[f.status]} · ${plural(f.quantidadePerguntas, 'pergunta', 'perguntas')}`,
-                }))}
-                selecionados={rascunho.idsFormularios}
-                onChange={(ids) => atualizar('idsFormularios', ids)}
-              />
-            )}
-          </Campo>
+          {opcoes.isLoadingError ? (
+            <FalhaAoCarregar
+              mensagem="Não foi possível carregar os formulários e perguntas."
+              detalhe={temVinculoMarcado ? 'Os vínculos que já existiam continuam valendo.' : 'Dá para salvar assim e fazer os vínculos depois.'}
+              onTentarDeNovo={() => opcoes.refetch()}
+            />
+          ) : (
+            <>
+              <Campo id="formularios" rotulo="Formulários">
+                {(atributos) => (
+                  <SeletorPesquisavel
+                    atributos={atributos}
+                    placeholder="Pesquisar formulários"
+                    carregando={opcoes.isPending}
+                    itens={(opcoes.data?.formularios ?? []).map((f) => ({
+                      id: f.idFormulario,
+                      titulo: f.titulo,
+                      detalhe: `${rotuloStatusFormulario[f.status]} · ${plural(f.quantidadePerguntas, 'pergunta', 'perguntas')}`,
+                    }))}
+                    selecionados={rascunho.idsFormularios}
+                    onChange={(ids) => atualizar('idsFormularios', ids)}
+                  />
+                )}
+              </Campo>
 
-          <Campo id="perguntas" rotulo="Perguntas">
-            {(atributos) => (
-              <SeletorPesquisavel
-                atributos={atributos}
-                placeholder="Pesquisar perguntas"
-                carregando={opcoes.isPending}
-                itens={(opcoes.data?.perguntas ?? []).map((p) => ({
-                  id: p.idPergunta,
-                  titulo: textoSemFormatacao(p.texto),
-                  detalhe: rotuloTipoPergunta[p.tipo],
-                }))}
-                selecionados={rascunho.idsPerguntas}
-                onChange={(ids) => atualizar('idsPerguntas', ids)}
-              />
-            )}
-          </Campo>
+              <Campo id="perguntas" rotulo="Perguntas">
+                {(atributos) => (
+                  <SeletorPesquisavel
+                    atributos={atributos}
+                    placeholder="Pesquisar perguntas"
+                    carregando={opcoes.isPending}
+                    itens={(opcoes.data?.perguntas ?? [])
+                      .filter((p) => p.ativa || inicial.idsPerguntas.includes(p.idPergunta))
+                      .map((p) => ({
+                        id: p.idPergunta,
+                        titulo: textoSemFormatacao(p.texto),
+                        detalhe: p.ativa ? rotuloTipoPergunta[p.tipo] : `${rotuloTipoPergunta[p.tipo]} · Desativada`,
+                      }))}
+                    selecionados={rascunho.idsPerguntas}
+                    onChange={(ids) => atualizar('idsPerguntas', ids)}
+                  />
+                )}
+              </Campo>
+            </>
+          )}
         </SecaoFormulario>
       </div>
 
       <aside className="entrar space-y-4 xl:sticky xl:top-0" style={{ '--ordem': 4 } as CSSProperties}>
-        <div className="ficha-pautada fita rounded-xl border border-borda p-5 shadow-papel">
-          <p className="font-mono text-[0.68rem] tracking-[0.12em] text-texto-suave uppercase">Prévia</p>
+        <div className="fita rounded-lg border border-borda bg-ficha p-5 shadow-papel">
+          <p className="text-xs font-semibold text-texto">Prévia</p>
           <div className="mt-4 mb-2">
             <EtiquetaVisual
               grande
@@ -283,10 +322,10 @@ export function FormularioDeEtiqueta({ inicial, textoBotao, rotuloLimpar, aviso,
           <dl className="mt-5 space-y-2 border-t border-dashed border-borda-forte pt-4 text-sm">
             {[
               ['Situações', rascunho.situacoes.length ? rascunho.situacoes.map((s) => rotuloSituacao[s]).join(', ') : '—'],
-              ['Cursos', nomesDosCursos.length ? nomesDosCursos.join(', ') : 'Todos'],
+              ['Cursos', textoDosCursos],
               ['Períodos', rascunho.periodosLetivos.length ? rascunho.periodosLetivos.join(', ') : 'Todos'],
               ['Formulários', plural(rascunho.idsFormularios.length, 'vinculado', 'vinculados')],
-              ['Perguntas', plural(rascunho.idsPerguntas.length, 'vinculada', 'vinculadas')],
+              ['Perguntas', textoDasPerguntas],
             ].map(([termo, valor]) => (
               <div key={termo} className="flex justify-between gap-3">
                 <dt className="text-texto-suave">{termo}</dt>
@@ -307,7 +346,7 @@ export function FormularioDeEtiqueta({ inicial, textoBotao, rotuloLimpar, aviso,
           <button
             type="submit"
             disabled={salvando}
-            className="inline-flex flex-1 cursor-pointer items-center justify-center gap-2 rounded-lg bg-aero-800 px-4 py-2.5 text-sm font-semibold text-white shadow-cartao transition-colors hover:bg-aero-700 disabled:cursor-wait disabled:opacity-70"
+            className="inline-flex flex-1 cursor-pointer items-center justify-center gap-2 rounded-lg bg-aero-800 px-4 py-2.5 text-sm font-semibold text-sobre-cor shadow-cartao transition-colors hover:bg-aero-700 disabled:cursor-wait disabled:opacity-70"
           >
             {salvando ? <LoaderCircle size={16} className="animate-spin" aria-hidden="true" /> : <Save size={16} aria-hidden="true" />}
             {salvando ? 'Salvando…' : textoBotao}
@@ -318,7 +357,7 @@ export function FormularioDeEtiqueta({ inicial, textoBotao, rotuloLimpar, aviso,
             disabled={salvando}
             aria-label={rotuloLimpar}
             title={rotuloLimpar}
-            className="grid size-10 cursor-pointer place-items-center rounded-lg border border-borda-forte bg-white text-texto-suave transition-colors hover:text-aero-800 disabled:opacity-50"
+            className="grid size-10 cursor-pointer place-items-center rounded-lg border border-borda-forte bg-campo text-texto-suave transition-colors hover:text-aero-800 disabled:opacity-50"
           >
             <RotateCcw size={16} aria-hidden="true" />
           </button>

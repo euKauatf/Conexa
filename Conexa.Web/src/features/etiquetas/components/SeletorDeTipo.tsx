@@ -31,7 +31,7 @@ export function SeletorDeTipo({ valor, onChange, atributos }: SeletorDeTipoProps
         return (
           <label
             key={opcao}
-            className={`flex cursor-pointer items-start gap-3 rounded-lg border bg-white p-3.5 transition-colors has-focus-visible:ring-2 has-focus-visible:ring-aero-300 ${
+            className={`flex cursor-pointer items-start gap-3 rounded-lg border bg-campo p-3.5 transition-colors has-focus-visible:ring-2 has-focus-visible:ring-aero-300 ${
               ativo ? 'border-aero-700 bg-aero-50' : atributos['aria-invalid'] ? 'border-perigo' : 'border-borda-forte hover:border-aero-400'
             }`}
           >
@@ -44,7 +44,7 @@ export function SeletorDeTipo({ valor, onChange, atributos }: SeletorDeTipoProps
               aria-describedby={atributos['aria-describedby']}
             />
             <span
-              className={`grid size-9 shrink-0 place-items-center rounded-md ${ativo ? 'bg-aero-800 text-white' : 'bg-papel-2 text-aero-700'}`}
+              className={`grid size-9 shrink-0 place-items-center rounded-md ${ativo ? 'bg-aero-800 text-sobre-cor' : 'bg-papel-2 text-aero-700'}`}
             >
               <Icone size={18} aria-hidden="true" />
             </span>

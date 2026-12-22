@@ -19,7 +19,7 @@ interface EdicaoNaoEncontradaProps {
 
 export function EdicaoNaoEncontrada({ mensagem, voltarPara }: EdicaoNaoEncontradaProps) {
   return (
-    <div className="papel mx-auto max-w-md rounded-xl border border-borda p-8 text-center shadow-cartao">
+    <div className="bg-ficha fita mx-auto mt-4 max-w-md rounded-md border border-borda p-8 text-center shadow-cartao">
       <FileQuestion size={32} className="mx-auto text-texto-suave" aria-hidden="true" />
       <p className="mt-3 font-medium text-aero-800">{mensagem}</p>
       <p className="mt-1 text-sm text-texto-suave">Pode ter sido excluído por outra pessoa.</p>
@@ -42,15 +42,17 @@ interface CabecalhoDaEdicaoProps {
 export function CabecalhoDaEdicao({ rotulo, titulo, descricao, voltarPara, extra }: CabecalhoDaEdicaoProps) {
   return (
     <header>
-      <Link to={voltarPara} className="mb-3 inline-flex items-center gap-1.5 text-sm font-medium text-aero-600 hover:text-aero-800">
-        <ArrowLeft size={15} aria-hidden="true" />
-        Voltar para a lista
-      </Link>
-      <div className="flex flex-wrap items-center gap-3">
+      <p className="flex flex-wrap items-center gap-x-2 text-sm text-texto-suave">
+        <Link to={voltarPara} className="inline-flex items-center gap-1.5 font-medium text-aero-600 hover:text-aero-800 hover:underline">
+          <ArrowLeft size={15} aria-hidden="true" />
+          Voltar para a lista
+        </Link>
+      </p>
+      <div className="mt-2 flex flex-wrap items-center gap-x-3 gap-y-1">
+        <h1 className="text-2xl font-semibold tracking-tight text-balance text-aero-800">{titulo}</h1>
         <span className="rotulo">{rotulo}</span>
         {extra}
       </div>
-      <h1 className="mt-3 text-[1.65rem] font-semibold tracking-tight text-aero-800">{titulo}</h1>
       <p className="mt-1 max-w-2xl text-sm text-texto-suave">{descricao}</p>
     </header>
   )

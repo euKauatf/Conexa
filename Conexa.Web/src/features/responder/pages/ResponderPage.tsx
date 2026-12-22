@@ -1,7 +1,7 @@
 import { useEffect, useState } from 'react'
 import { useParams } from 'react-router'
 import { CalendarX2, CircleCheck, LinkIcon, MailCheck, RotateCw } from 'lucide-react'
-import { AvisoDoLink } from '../components/AvisoDoLink'
+import { FolhaDeAviso } from '@/shared/components/FolhaDeAviso'
 import { FormularioDeResposta } from '../components/FormularioDeResposta'
 import { PaginaDoEgresso } from '../components/PaginaDoEgresso'
 import { useLinkDeResposta } from '../hooks/useResponder'
@@ -40,50 +40,50 @@ export function ResponderPage() {
 
     if (link.isError || !dados) {
       return (
-        <AvisoDoLink icone={RotateCw} titulo="Não foi possível abrir o formulário">
+        <FolhaDeAviso icone={RotateCw} titulo="Não foi possível abrir o formulário">
           <p>Confira a sua internet e tente de novo.</p>
           <button
             type="button"
             onClick={() => link.refetch()}
-            className="mt-3 cursor-pointer rounded-lg bg-aero-800 px-5 py-2.5 text-sm font-semibold text-white hover:bg-aero-700"
+            className="mt-3 cursor-pointer rounded-lg bg-aero-800 px-5 py-2.5 text-sm font-semibold text-sobre-cor hover:bg-aero-700"
           >
             Tentar de novo
           </button>
-        </AvisoDoLink>
+        </FolhaDeAviso>
       )
     }
 
     if (dados.situacao === 'invalido') {
       return (
-        <AvisoDoLink icone={LinkIcon} titulo="Link não encontrado">
+        <FolhaDeAviso icone={LinkIcon} titulo="Link não encontrado">
           <p>Confira se você abriu o link inteiro, do jeito que chegou na mensagem.</p>
-        </AvisoDoLink>
+        </FolhaDeAviso>
       )
     }
 
     if (enviado) {
       return (
-        <AvisoDoLink icone={CircleCheck} tom="ok" titulo={`Obrigado, ${dados.primeiroNome}!`}>
+        <FolhaDeAviso icone={CircleCheck} tom="ok" titulo={`Obrigado, ${dados.primeiroNome}!`}>
           <p>Suas respostas foram enviadas. Elas ajudam a UGB a entender a trajetória de quem passou por aqui.</p>
           <p>Você já pode fechar esta página.</p>
-        </AvisoDoLink>
+        </FolhaDeAviso>
       )
     }
 
     if (dados.situacao === 'respondido') {
       return (
-        <AvisoDoLink icone={MailCheck} tom="ok" titulo={`Você já respondeu, ${dados.primeiroNome}`}>
+        <FolhaDeAviso icone={MailCheck} tom="ok" titulo={`Você já respondeu, ${dados.primeiroNome}`}>
           <p>Recebemos as suas respostas em {formatoData.format(new Date(dados.dataResposta))}. Obrigado por participar!</p>
-        </AvisoDoLink>
+        </FolhaDeAviso>
       )
     }
 
     if (dados.situacao === 'encerrado') {
       return (
-        <AvisoDoLink icone={CalendarX2} titulo="Este formulário já foi encerrado">
+        <FolhaDeAviso icone={CalendarX2} titulo="Este formulário já foi encerrado">
           <p>O prazo para responder terminou em {formatoData.format(new Date(dados.dataLimite))}.</p>
           <p>Obrigado pelo interesse, {dados.primeiroNome}.</p>
-        </AvisoDoLink>
+        </FolhaDeAviso>
       )
     }
 

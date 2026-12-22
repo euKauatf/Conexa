@@ -1,3 +1,5 @@
+import type { DisparosService } from '@/features/disparos/services/DisparosService'
+import { DisparosMockService } from '@/features/disparos/services/DisparosMockService'
 import type { EgressosService } from '@/features/egressos/services/EgressosService'
 import { EgressosMockService } from '@/features/egressos/services/EgressosMockService'
 import type { EtiquetasService } from '@/features/etiquetas/services/EtiquetasService'
@@ -12,6 +14,7 @@ import type { ResultadosService } from '@/features/resultados/services/Resultado
 import { RespostasMockService } from '@/features/responder/services/RespostasMockService'
 
 export interface Services {
+  disparos: DisparosService
   egressos: EgressosService
   etiquetas: EtiquetasService
   formularios: FormulariosService
@@ -22,6 +25,7 @@ export interface Services {
 
 export function criarServicosMock(): Services {
   return {
+    disparos: new DisparosMockService(),
     egressos: new EgressosMockService(),
     etiquetas: new EtiquetasMockService(),
     formularios: new FormulariosMockService(),

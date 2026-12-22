@@ -1,18 +1,19 @@
-import { useState, type CSSProperties, type FormEvent, type ReactNode } from 'react'
+import { useState, type CSSProperties, type FormEvent, type KeyboardEvent, type ReactNode } from 'react'
 import { CircleAlert, Clock, ListChecks, LoaderCircle, RotateCcw, type LucideIcon } from 'lucide-react'
-import { rotuloTipoEtiqueta, type StatusFormulario } from '@/domain'
-import { EtiquetaVisual } from '@/features/etiquetas/components/EtiquetaVisual'
+import { StatusFormulario } from '@/domain'
+import { SeletorDeEtiquetas } from '@/features/etiquetas/components/SeletorDeEtiquetas'
 import { FormularioDePergunta } from '@/features/perguntas/components/FormularioDePergunta'
 import { useCriarPergunta } from '@/features/perguntas/hooks/useCriarPergunta'
 import { RASCUNHO_PERGUNTA_VAZIO } from '@/features/perguntas/rascunho'
 import { Campo } from '@/shared/components/Campo'
+import { ConfirmarDescarte } from '@/shared/components/ConfirmarDescarte'
 import { Dialogo } from '@/shared/components/Dialogo'
 import { EditorTextoRico } from '@/shared/components/EditorTextoRico'
 import { classeEntrada } from '@/shared/components/estilos'
+import { ConfirmarSaida } from '@/shared/components/ConfirmarSaida'
 import { SecaoFormulario } from '@/shared/components/SecaoFormulario'
-import { SeletorPesquisavel } from '@/shared/components/SeletorPesquisavel'
 import { ErroDeCampo, ErroDeRegra } from '@/shared/utils/erros'
-import { semChave } from '@/shared/utils/objeto'
+import { iguais, semChave } from '@/shared/utils/objeto'
 import { useOpcoesFormulario } from '../hooks/useOpcoesFormulario'
 import { minutosEstimados } from '../regras'
 import type { ErrosFormulario, NovoFormulario, PerguntaDisponivel, RascunhoFormulario } from '../types'
@@ -41,19 +42,22 @@ interface EditorDeFormularioProps {
 
 export function EditorDeFormulario({ inicial, acoes, rotuloLimpar, perguntasTravadas = false, aviso, onSalvar }: EditorDeFormularioProps) {
   const [rascunho, setRascunho] = useState(inicial)
-  const [tentouEnviar, setTentouEnviar] = useState(false)
+  const [statusTentado, setStatusTentado] = useState<StatusFormulario | null>(null)
   const [errosDoServidor, setErrosDoServidor] = useState<ErrosFormulario>({})
   const [erroGeral, setErroGeral] = useState('')
   const [salvando, setSalvando] = useState(false)
-  const [statusEnviado, setStatusEnviado] = useState<StatusFormulario>(acoes[0].status)
+  const [confirmandoLimpeza, setConfirmandoLimpeza] = useState(false)
   const [textoNovaPergunta, setTextoNovaPergunta] = useState<string | null>(null)
+  const [perguntaAlterada, setPerguntaAlterada] = useState(false)
+  const [confirmandoDescarte, setConfirmandoDescarte] = useState(false)
 
   const opcoes = useOpcoesFormulario()
   const criarPergunta = useCriarPergunta()
+  const alterado = !iguais(rascunho, inicial) || perguntaAlterada
 
-  const validacao = validarFormulario(rascunho)
+  const validacao = statusTentado === null ? null : validarFormulario(rascunho, statusTentado)
   const erros: ErrosFormulario = {
-    ...(tentouEnviar && !validacao.valido ? validacao.erros : {}),
+    ...(validacao && !validacao.valido ? validacao.erros : {}),
     ...errosDoServidor,
   }
   const quantidadeDeErros = Object.values(erros).filter(Boolean).length
@@ -62,8 +66,10 @@ export function EditorDeFormulario({ inicial, acoes, rotuloLimpar, perguntasTrav
   const banco = opcoes.data?.perguntas ?? []
   const porId = new Map(banco.map((p) => [p.idPergunta, p]))
   const escolhidas = rascunho.idsPerguntas.map((id) => porId.get(id)).filter((p): p is PerguntaDisponivel => Boolean(p))
-  const disponiveis = banco.filter((p) => !rascunho.idsPerguntas.includes(p.idPergunta))
-  const etiquetasEscolhidas = etiquetas.filter((e) => rascunho.idsEtiquetas.includes(e.idEtiqueta))
+  const disponiveis = banco.filter((p) => p.ativa && !rascunho.idsPerguntas.includes(p.idPergunta))
+  const perguntasPendentes = opcoes.isFetching ? rascunho.idsPerguntas.length - escolhidas.length : 0
+  const quantidadeDePerguntas = escolhidas.length + perguntasPendentes
+  const podeSerRascunho = acoes.some((a) => a.status === StatusFormulario.Rascunho)
   const obrigatorias = escolhidas.filter((p) => p.obrigatoria).length
 
   function atualizar<K extends keyof RascunhoFormulario>(campo: K, valor: RascunhoFormulario[K]) {
@@ -79,6 +85,16 @@ export function EditorDeFormulario({ inicial, acoes, rotuloLimpar, perguntasTrav
 
   function adicionarDaJanela(idPergunta: number) {
     adicionar(idPergunta)
+    setTextoNovaPergunta(null)
+  }
+
+  function fecharJanela() {
+    if (perguntaAlterada) setConfirmandoDescarte(true)
+    else setTextoNovaPergunta(null)
+  }
+
+  function descartarPergunta() {
+    setConfirmandoDescarte(false)
     setTextoNovaPergunta(null)
   }
 
@@ -103,27 +119,33 @@ export function EditorDeFormulario({ inicial, acoes, rotuloLimpar, perguntasTrav
 
   function limpar() {
     setRascunho(inicial)
-    setTentouEnviar(false)
+    setStatusTentado(null)
     setErrosDoServidor({})
     setErroGeral('')
+    setConfirmandoLimpeza(false)
+  }
+
+  function ignorarEnter(evento: KeyboardEvent<HTMLFormElement>) {
+    const alvo = evento.target
+    if (evento.key === 'Enter' && alvo instanceof HTMLInputElement && evento.currentTarget.contains(alvo)) evento.preventDefault()
   }
 
   async function enviar(evento: FormEvent<HTMLFormElement>) {
     evento.preventDefault()
     const botao = (evento.nativeEvent as SubmitEvent).submitter as HTMLButtonElement | null
     const status = acoes.find((a) => String(a.status) === botao?.value)?.status ?? acoes[0].status
-    setTentouEnviar(true)
+    setStatusTentado(status)
     setErroGeral('')
 
-    if (!validacao.valido) {
-      focarPrimeiroErro(validacao.erros)
+    const resultado = validarFormulario(rascunho, status)
+    if (!resultado.valido) {
+      focarPrimeiroErro(resultado.erros)
       return
     }
 
-    setStatusEnviado(status)
     setSalvando(true)
     try {
-      await onSalvar({ ...validacao.dados, status })
+      await onSalvar({ ...resultado.dados, status })
     } catch (erro) {
       if (erro instanceof ErroDeCampo) {
         const novos = { [erro.campo]: erro.message }
@@ -140,11 +162,11 @@ export function EditorDeFormulario({ inicial, acoes, rotuloLimpar, perguntasTrav
   const botaoLimpar = (
     <button
       type="button"
-      onClick={limpar}
+      onClick={() => (alterado ? setConfirmandoLimpeza(true) : limpar())}
       disabled={salvando}
       aria-label={rotuloLimpar}
       title={rotuloLimpar}
-      className="grid size-10 shrink-0 cursor-pointer place-items-center rounded-lg border border-borda-forte bg-white text-texto-suave transition-colors hover:text-aero-800 disabled:opacity-50"
+      className="grid size-10 shrink-0 cursor-pointer place-items-center rounded-lg border border-borda-forte bg-campo text-texto-suave transition-colors hover:text-aero-800 disabled:opacity-50"
     >
       <RotateCcw size={16} aria-hidden="true" />
     </button>
@@ -159,17 +181,17 @@ export function EditorDeFormulario({ inicial, acoes, rotuloLimpar, perguntasTrav
       </p>
     )}
 
-    <form noValidate onSubmit={enviar} className="grid items-start gap-6 xl:grid-cols-[minmax(0,1fr)_22rem]">
+    <form noValidate onSubmit={enviar} onKeyDown={ignorarEnter} className="grid items-start gap-6 xl:grid-cols-[minmax(0,1fr)_22rem]">
       <div className="space-y-5">
         {aviso}
-        <SecaoFormulario numero={1} titulo="Identificação" descricao="Como o formulário aparece para o egresso." cor="var(--color-div-3)">
+        <SecaoFormulario numero={1} titulo="Identificação" descricao="Como o formulário aparece para o egresso.">
           <Campo
             id="titulo"
             rotulo="Título"
             obrigatorio
             erro={erros.titulo}
             extra={
-              <span className="font-mono text-[0.68rem] font-normal text-texto-suave">
+              <span className="text-xs font-normal text-texto-suave tabular-nums">
                 {rascunho.titulo.length}/{LIMITE_TITULO}
               </span>
             }
@@ -193,7 +215,7 @@ export function EditorDeFormulario({ inicial, acoes, rotuloLimpar, perguntasTrav
             erro={erros.descricao}
             ajuda="Aparece antes da primeira pergunta. Conte o objetivo e quanto tempo leva."
             extra={
-              <span className="font-mono text-[0.68rem] font-normal text-texto-suave">
+              <span className="text-xs font-normal text-texto-suave tabular-nums">
                 {rascunho.descricao.length}/{LIMITE_DESCRICAO}
               </span>
             }
@@ -212,16 +234,11 @@ export function EditorDeFormulario({ inicial, acoes, rotuloLimpar, perguntasTrav
 
           <Campo id="etiquetas" rotulo="Etiquetas" ajuda="Os temas do formulário. As perguntas com as mesmas etiquetas aparecem como sugeridas.">
             {(atributos) => (
-              <SeletorPesquisavel
+              <SeletorDeEtiquetas
                 atributos={atributos}
-                placeholder="Pesquisar etiquetas"
+                etiquetas={etiquetas}
                 carregando={opcoes.isPending}
-                itens={etiquetas.map((e) => ({
-                  id: e.idEtiqueta,
-                  titulo: e.titulo,
-                  detalhe: `${rotuloTipoEtiqueta[e.tipo]} · ${e.nomesCursos.length ? e.nomesCursos.join(', ') : 'Todos os cursos'}`,
-                }))}
-                selecionados={rascunho.idsEtiquetas}
+                selecionadas={rascunho.idsEtiquetas}
                 onChange={(ids) => atualizar('idsEtiquetas', ids)}
               />
             )}
@@ -236,7 +253,6 @@ export function EditorDeFormulario({ inicial, acoes, rotuloLimpar, perguntasTrav
               ? 'A lista e a ordem ficam como foram enviadas aos egressos.'
               : 'Escolha no banco e arrume a ordem. Se a pergunta não existir, dá para criar aqui mesmo.'
           }
-          cor="var(--color-div-2)"
         >
           <div className={`grid gap-5 ${perguntasTravadas ? '' : '2xl:grid-cols-2'}`}>
             <Campo
@@ -245,15 +261,17 @@ export function EditorDeFormulario({ inicial, acoes, rotuloLimpar, perguntasTrav
               obrigatorio
               grupo
               erro={erros.perguntas}
+              ajuda={podeSerRascunho && quantidadeDePerguntas === 0 ? 'Só é obrigatório para publicar. O rascunho pode ficar sem perguntas.' : undefined}
               extra={
-                <span className="font-mono text-[0.68rem] font-normal text-texto-suave">
-                  {escolhidas.length}/{LIMITE_PERGUNTAS}
+                <span className="text-xs font-normal text-texto-suave tabular-nums">
+                  {quantidadeDePerguntas}/{LIMITE_PERGUNTAS}
                 </span>
               }
             >
               {() => (
                 <PerguntasDoFormulario
                   perguntas={escolhidas}
+                  pendentes={perguntasPendentes}
                   invalido={Boolean(erros.perguntas)}
                   onMover={mover}
                   onRemover={remover}
@@ -267,9 +285,12 @@ export function EditorDeFormulario({ inicial, acoes, rotuloLimpar, perguntasTrav
                 <p className="mb-2 text-sm font-medium text-aero-800">Banco de perguntas</p>
                 <BancoDePerguntas
                   perguntas={disponiveis}
+                  perguntasDoFormulario={escolhidas}
                   etiquetas={etiquetas}
                   idsEtiquetasDoFormulario={rascunho.idsEtiquetas}
                   carregando={opcoes.isPending}
+                  erro={opcoes.isError}
+                  onTentarDeNovo={() => opcoes.refetch()}
                   onAdicionar={adicionar}
                   onCriar={setTextoNovaPergunta}
                 />
@@ -280,8 +301,8 @@ export function EditorDeFormulario({ inicial, acoes, rotuloLimpar, perguntasTrav
       </div>
 
       <aside className="entrar space-y-4 xl:sticky xl:top-0" style={{ '--ordem': 3 } as CSSProperties}>
-        <div className="ficha-pautada fita rounded-xl border border-borda shadow-papel">
-          <p className="px-5 pt-5 font-mono text-[0.68rem] tracking-[0.12em] text-texto-suave uppercase">Como o egresso vai ver</p>
+        <div className="fita rounded-lg border border-borda bg-ficha shadow-papel">
+          <p className="px-5 pt-5 text-xs font-semibold text-texto">Como o egresso vai ver</p>
           <div className="max-h-[36vh] overflow-y-auto px-5 pt-4 pb-5">
             <PreviaFormulario titulo={rascunho.titulo} descricao={rascunho.descricao} perguntas={escolhidas} />
           </div>
@@ -292,8 +313,8 @@ export function EditorDeFormulario({ inicial, acoes, rotuloLimpar, perguntasTrav
               <div>
                 <dt className="sr-only">Perguntas</dt>
                 <dd>
-                  <span className="font-semibold text-aero-800">{escolhidas.length}</span>{' '}
-                  <span className="text-texto-suave">{escolhidas.length === 1 ? 'pergunta' : 'perguntas'}</span>
+                  <span className="font-semibold text-aero-800">{quantidadeDePerguntas}</span>{' '}
+                  <span className="text-texto-suave">{quantidadeDePerguntas === 1 ? 'pergunta' : 'perguntas'}</span>
                   {obrigatorias > 0 && <span className="block text-xs text-texto-suave">{obrigatorias} obrigatória{obrigatorias > 1 && 's'}</span>}
                 </dd>
               </div>
@@ -309,14 +330,6 @@ export function EditorDeFormulario({ inicial, acoes, rotuloLimpar, perguntasTrav
               </div>
             </div>
           </dl>
-
-          {etiquetasEscolhidas.length > 0 && (
-            <div className="flex flex-wrap gap-1.5 border-t border-dashed border-borda-forte px-5 py-4">
-              {etiquetasEscolhidas.map((e) => (
-                <EtiquetaVisual key={e.idEtiqueta} titulo={e.titulo} cor={e.cor} />
-              ))}
-            </div>
-          )}
         </div>
 
         {quantidadeDeErros > 0 && (
@@ -329,7 +342,7 @@ export function EditorDeFormulario({ inicial, acoes, rotuloLimpar, perguntasTrav
         <div className="space-y-2">
           {acoes.map((acao, indice) => {
             const Icone = acao.icone
-            const pendente = salvando && statusEnviado === acao.status
+            const pendente = salvando && statusTentado === acao.status
             const principal = indice === 0
             const ultima = indice === acoes.length - 1
             return (
@@ -340,8 +353,8 @@ export function EditorDeFormulario({ inicial, acoes, rotuloLimpar, perguntasTrav
                   disabled={salvando}
                   className={
                     principal
-                      ? 'inline-flex flex-1 cursor-pointer items-center justify-center gap-2 rounded-lg bg-aero-800 px-4 py-2.5 text-sm font-semibold text-white shadow-cartao transition-colors hover:bg-aero-700 disabled:cursor-wait disabled:opacity-70'
-                      : 'inline-flex flex-1 cursor-pointer items-center justify-center gap-2 rounded-lg border border-borda-forte bg-white px-4 py-2.5 text-sm font-semibold text-aero-800 transition-colors hover:border-aero-400 disabled:cursor-wait disabled:opacity-70'
+                      ? 'inline-flex flex-1 cursor-pointer items-center justify-center gap-2 rounded-lg bg-aero-800 px-4 py-2.5 text-sm font-semibold text-sobre-cor shadow-cartao transition-colors hover:bg-aero-700 disabled:cursor-wait disabled:opacity-70'
+                      : 'inline-flex flex-1 cursor-pointer items-center justify-center gap-2 rounded-lg border border-borda-forte bg-campo px-4 py-2.5 text-sm font-semibold text-aero-800 transition-colors hover:border-aero-400 disabled:cursor-wait disabled:opacity-70'
                   }
                 >
                   {pendente ? <LoaderCircle size={16} className="animate-spin" aria-hidden="true" /> : <Icone size={16} aria-hidden="true" />}
@@ -359,14 +372,31 @@ export function EditorDeFormulario({ inicial, acoes, rotuloLimpar, perguntasTrav
       aberto={textoNovaPergunta !== null}
       titulo="Nova pergunta"
       descricao="Ela entra no banco e já vai para o fim deste formulário."
-      onFechar={() => setTextoNovaPergunta(null)}
+      onFechar={fecharJanela}
     >
       <FormularioDePergunta
         inicial={{ ...RASCUNHO_PERGUNTA_VAZIO, texto: textoNovaPergunta ?? '' }}
         onSalvar={async (dados) => adicionarDaJanela((await criarPergunta.mutateAsync(dados)).idPergunta)}
         onUsarExistente={adicionarDaJanela}
+        onAlteracao={setPerguntaAlterada}
       />
     </Dialogo>
+
+    <ConfirmarDescarte
+      aberto={confirmandoDescarte}
+      titulo="Fechar sem salvar?"
+      rotuloDescartar="Descartar pergunta"
+      onContinuar={() => setConfirmandoDescarte(false)}
+      onDescartar={descartarPergunta}
+    />
+    <ConfirmarDescarte
+      aberto={confirmandoLimpeza}
+      titulo={`${rotuloLimpar}?`}
+      rotuloDescartar={rotuloLimpar}
+      onContinuar={() => setConfirmandoLimpeza(false)}
+      onDescartar={limpar}
+    />
+    <ConfirmarSaida ativo={alterado && !salvando} />
     </>
   )
 }

@@ -11,6 +11,7 @@ export function useEtiqueta(id: number | undefined) {
     queryFn: () => etiquetas.obter(id!),
     enabled: id !== undefined,
     staleTime: 0,
+    gcTime: 0,
   })
 }
 

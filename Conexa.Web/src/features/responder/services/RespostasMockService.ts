@@ -11,7 +11,7 @@ function perguntasDoFormulario(idFormulario: number): PerguntaParaResponder[] {
     .filter((f) => f.idFormulario === idFormulario)
     .map((f) => perguntas.find((p) => p.idPergunta === f.idPergunta))
     .filter((p) => p !== undefined)
-    .map(({ idPergunta, texto, ajuda, tipo, obrigatoria, opcoes, escala }) => ({ idPergunta, texto, ajuda, tipo, obrigatoria, opcoes, escala }))
+    .map(({ idPergunta, texto, tipo, obrigatoria, opcoes, escala }) => ({ idPergunta, texto, tipo, obrigatoria, opcoes, escala }))
 }
 
 function respostaCoerente(pergunta: PerguntaParaResponder, resposta: RespostaDoEgresso): boolean {

@@ -1,4 +1,5 @@
 import { useState } from 'react'
+import { CabecalhoDaPagina } from '@/shared/components/CabecalhoDaPagina'
 import { ACAO_PUBLICAR, ACAO_RASCUNHO } from '../acoes'
 import { EditorDeFormulario } from '../components/EditorDeFormulario'
 import { FormularioCriado } from '../components/FormularioCriado'
@@ -13,14 +14,11 @@ export function CriarFormularioPage() {
   const criar = useCriarFormulario()
 
   return (
-    <section className="space-y-6">
-      <header>
-        <span className="rotulo">Novo formulário</span>
-        <h1 className="mt-3 text-[1.65rem] font-semibold tracking-tight text-aero-800">Criar formulário</h1>
-        <p className="mt-1 max-w-2xl text-sm text-texto-suave">
-          Monte o formulário com perguntas do banco, na ordem em que o egresso vai responder. Depois de publicado, ele pode ir num disparo.
-        </p>
-      </header>
+    <section className="space-y-5">
+      <CabecalhoDaPagina
+        titulo="Criar formulário"
+        descricao="Monte o formulário com perguntas do banco, na ordem em que o egresso vai responder. Depois de publicado, ele pode ir num disparo."
+      />
 
       {criado ? (
         <FormularioCriado formulario={criado} etiquetas={opcoes.data?.etiquetas ?? []} onCriarOutro={() => setCriado(null)} />

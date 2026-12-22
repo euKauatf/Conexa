@@ -32,7 +32,7 @@ export function Campo({ id, rotulo, obrigatorio, ajuda, erro, grupo, extra, chil
           *
         </span>
       ) : (
-        <span className="ml-2 font-mono text-[0.62rem] font-normal tracking-[0.1em] text-texto-suave uppercase">opcional</span>
+        <span className="ml-1.5 text-xs font-normal text-texto-suave">opcional</span>
       )}
       {obrigatorio && <span className="sr-only"> (obrigatório)</span>}
     </>

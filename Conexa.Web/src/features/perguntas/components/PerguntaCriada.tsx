@@ -17,7 +17,7 @@ export function PerguntaCriada({ pergunta, etiquetas, onCriarOutra }: PerguntaCr
 
   return (
     <div role="status" className="entrar mx-auto max-w-xl">
-      <div className="ficha-pautada fita relative rounded-xl border border-borda px-8 pt-9 pb-7 shadow-papel">
+      <div className="fita relative rounded-lg border border-borda bg-ficha px-8 pt-9 pb-7 shadow-papel">
         <div className="text-center">
           <span className="mx-auto grid size-14 place-items-center rounded-full bg-ok-fundo text-ok">
             <CircleCheck size={30} aria-hidden="true" />
@@ -28,11 +28,10 @@ export function PerguntaCriada({ pergunta, etiquetas, onCriarOutra }: PerguntaCr
           <p className="mt-1 text-sm text-texto-suave">Ela já está no banco de perguntas e pode entrar em qualquer formulário.</p>
         </div>
 
-        <div className="mt-6 rounded-lg border border-borda bg-white/70 p-4">
-          <p className="mb-3 font-mono text-[0.65rem] tracking-[0.1em] text-texto-suave uppercase">{rotuloTipoPergunta[pergunta.tipo]}</p>
+        <div className="mt-6 rounded-lg border border-borda bg-campo/70 p-4">
+          <p className="mb-3 text-xs font-semibold text-texto">{rotuloTipoPergunta[pergunta.tipo]}</p>
           <PreviaPergunta
             texto={pergunta.texto}
-            ajuda={pergunta.ajuda}
             tipo={pergunta.tipo}
             obrigatoria={pergunta.obrigatoria}
             opcoes={pergunta.opcoes}
@@ -52,7 +51,7 @@ export function PerguntaCriada({ pergunta, etiquetas, onCriarOutra }: PerguntaCr
           <button
             type="button"
             onClick={() => navigate('/perguntas/lista', { state: { idDestaque: pergunta.idPergunta, rotulo: 'Nova' } })}
-            className="inline-flex cursor-pointer items-center gap-2 rounded-lg bg-aero-800 px-4 py-2.5 text-sm font-semibold text-white shadow-cartao transition-colors hover:bg-aero-700"
+            className="inline-flex cursor-pointer items-center gap-2 rounded-lg bg-aero-800 px-4 py-2.5 text-sm font-semibold text-sobre-cor shadow-cartao transition-colors hover:bg-aero-700"
           >
             <List size={16} aria-hidden="true" />
             Ver na lista
@@ -60,7 +59,7 @@ export function PerguntaCriada({ pergunta, etiquetas, onCriarOutra }: PerguntaCr
           <button
             type="button"
             onClick={onCriarOutra}
-            className="inline-flex cursor-pointer items-center gap-2 rounded-lg border border-borda-forte bg-white px-4 py-2.5 text-sm font-semibold text-aero-800 transition-colors hover:border-aero-400"
+            className="inline-flex cursor-pointer items-center gap-2 rounded-lg border border-borda-forte bg-campo px-4 py-2.5 text-sm font-semibold text-aero-800 transition-colors hover:border-aero-400"
           >
             <Plus size={16} aria-hidden="true" />
             Criar outra pergunta

@@ -1,6 +1,8 @@
 import type { EscalaNota, StatusFormulario, TipoPergunta } from '@/domain'
 
-export const MINIMO_RESPOSTAS_VISIVEIS = 5
+export const MINIMO_PESSOAS_VISIVEIS = 5
+
+export type Protecao = 'nenhuma' | 'poucasPessoas' | 'diferencaReveladora'
 
 export interface ResultadoItem {
   idFormulario: number
@@ -9,6 +11,7 @@ export interface ResultadoItem {
   quantidadeDisparos: number
   entregues: number
   respondidos: number
+  pessoas: number
   ultimoDisparo: string
 }
 
@@ -22,6 +25,7 @@ export interface Participacao {
   entregues: number
   naoEntregues: number
   respondidos: number
+  pessoas: number
 }
 
 export interface ContagemDeResposta {
@@ -35,6 +39,7 @@ export interface ResultadoPergunta {
   tipo: TipoPergunta
   obrigatoria: boolean
   respondidas: number
+  protecao: Protecao
   contagens: ContagemDeResposta[]
   escala?: EscalaNota
   media?: number
@@ -50,7 +55,7 @@ export interface ResultadoFormulario {
     cursos: { idCurso: number; nome: string }[]
   }
   participacao: Participacao
-  protegido: boolean
+  protecao: Protecao
   perguntas: ResultadoPergunta[]
 }
 

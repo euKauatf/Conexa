@@ -1,10 +1,11 @@
-import type { CorEtiqueta, EscalaNota, PerguntaDoBanco, PerguntaResumo, TipoEtiqueta, TipoPergunta } from '@/domain'
+import type { EscalaNota, PerguntaDoBanco, PerguntaResumo, TipoPergunta } from '@/domain'
+import type { EtiquetaOpcao } from '@/features/etiquetas/types'
 
 export type { EscalaNota } from '@/domain'
+export type { EtiquetaOpcao } from '@/features/etiquetas/types'
 
 export interface NovaPergunta {
   texto: string
-  ajuda?: string
   tipo: TipoPergunta
   obrigatoria: boolean
   opcoes: string[]
@@ -18,7 +19,6 @@ export interface PerguntaCriadaInfo extends NovaPergunta {
 
 export interface RascunhoPergunta {
   texto: string
-  ajuda: string
   tipo?: TipoPergunta
   obrigatoria: boolean
   opcoes: string[]
@@ -28,14 +28,6 @@ export interface RascunhoPergunta {
 
 export type ErrosPergunta = Partial<Record<keyof RascunhoPergunta, string>>
 
-export interface EtiquetaOpcao {
-  idEtiqueta: number
-  titulo: string
-  cor: CorEtiqueta
-  tipo: TipoEtiqueta
-  nomesCursos: string[]
-}
-
 export interface OpcoesPergunta {
   etiquetas: EtiquetaOpcao[]
   perguntas: PerguntaResumo[]
@@ -43,9 +35,12 @@ export interface OpcoesPergunta {
 
 export type FaixaUsos = 'qualquer' | 'nenhum' | 'de1a2' | 'mais3'
 
+export type SituacaoPergunta = 'ativas' | 'desativadas'
+
 export interface FiltroPerguntas {
   busca: string
-  tipo?: TipoPergunta
+  situacao: SituacaoPergunta
+  tipos: TipoPergunta[]
   idsEtiquetas: number[]
   usos: FaixaUsos
 }
@@ -57,8 +52,8 @@ export interface PerguntaItem extends PerguntaDoBanco {
 
 export interface ResumoPerguntas {
   total: number
-  deEscolha: number
-  textoLivre: number
+  totalGeral: number
+  porTipo: Record<TipoPergunta, number>
   semUso: number
 }
 
@@ -69,5 +64,6 @@ export interface FormularioDaPergunta {
 }
 
 export interface PerguntaEdicao extends PerguntaCriadaInfo {
+  ativa: boolean
   formularios: FormularioDaPergunta[]
 }

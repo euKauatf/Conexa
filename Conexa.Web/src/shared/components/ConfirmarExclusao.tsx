@@ -62,7 +62,7 @@ export function ConfirmarExclusao({
           type="button"
           onClick={onFechar}
           disabled={pendente}
-          className="cursor-pointer rounded-lg border border-borda-forte bg-white px-4 py-2 text-sm font-semibold text-aero-800 transition-colors hover:border-aero-400 disabled:opacity-50"
+          className="cursor-pointer rounded-lg border border-borda-forte bg-campo px-4 py-2 text-sm font-semibold text-aero-800 transition-colors hover:border-aero-400 disabled:opacity-50"
         >
           {bloqueio ? 'Fechar' : 'Cancelar'}
         </button>
@@ -71,7 +71,7 @@ export function ConfirmarExclusao({
             type="button"
             onClick={alternativa.onClick}
             disabled={pendente}
-            className="inline-flex cursor-pointer items-center gap-2 rounded-lg bg-aero-800 px-4 py-2 text-sm font-semibold text-white transition-colors hover:bg-aero-700 disabled:cursor-wait disabled:opacity-70"
+            className="inline-flex cursor-pointer items-center gap-2 rounded-lg bg-aero-800 px-4 py-2 text-sm font-semibold text-sobre-cor transition-colors hover:bg-aero-700 disabled:cursor-wait disabled:opacity-70"
           >
             {pendente && <LoaderCircle size={15} className="animate-spin" aria-hidden="true" />}
             {alternativa.rotulo}
@@ -82,7 +82,7 @@ export function ConfirmarExclusao({
             type="button"
             onClick={onConfirmar}
             disabled={pendente}
-            className="inline-flex cursor-pointer items-center gap-2 rounded-lg bg-perigo px-4 py-2 text-sm font-semibold text-white transition-opacity hover:opacity-90 disabled:cursor-wait disabled:opacity-70"
+            className="inline-flex cursor-pointer items-center gap-2 rounded-lg bg-perigo px-4 py-2 text-sm font-semibold text-sobre-cor transition-opacity hover:opacity-90 disabled:cursor-wait disabled:opacity-70"
           >
             {pendente ? <LoaderCircle size={15} className="animate-spin" aria-hidden="true" /> : <Trash2 size={15} aria-hidden="true" />}
             {pendente ? 'Excluindo…' : 'Excluir'}

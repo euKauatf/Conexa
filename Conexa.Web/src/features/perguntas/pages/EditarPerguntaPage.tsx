@@ -1,6 +1,6 @@
 import { useNavigate, useParams } from 'react-router'
-import { Copy } from 'lucide-react'
 import { AvisoDeEdicao } from '@/shared/components/AvisoDeEdicao'
+import { FalhaAoCarregar } from '@/shared/components/FalhaAoCarregar'
 import { CabecalhoDaEdicao, EdicaoCarregando, EdicaoNaoEncontrada } from '@/shared/components/EstadoDaEdicao'
 import { textoSemFormatacao } from '@/shared/utils/textoRico'
 import { FormularioDePergunta } from '../components/FormularioDePergunta'
@@ -22,18 +22,29 @@ export function EditarPerguntaPage() {
   if (!Number.isInteger(id) || pergunta.data === null) {
     return <EdicaoNaoEncontrada mensagem="Essa pergunta não existe." voltarPara={LISTA} />
   }
+  if (!pergunta.data && pergunta.isError) {
+    return <FalhaAoCarregar mensagem="Não foi possível carregar a pergunta." onTentarDeNovo={() => pergunta.refetch()} />
+  }
   if (!pergunta.data) return <EdicaoCarregando />
+  if (!pergunta.data.ativa && atualizar.isIdle) {
+    return <EdicaoNaoEncontrada mensagem="Essa pergunta está desativada. Reative na lista para poder editar." voltarPara={LISTA} />
+  }
 
   const { formularios } = pergunta.data
   const disparados = formularios.filter((f) => f.disparado)
-  const travada = disparados.length > 0
+  const abertos = formularios.filter((f) => !f.disparado)
+  const jaEnviada = disparados.length > 0
 
   return (
     <section className="space-y-6">
       <CabecalhoDaEdicao
         rotulo="Editar pergunta"
         titulo={textoSemFormatacao(pergunta.data.texto)}
-        descricao="As mudanças valem para o banco de perguntas e para os formulários que ainda não foram disparados."
+        descricao={
+          jaEnviada
+            ? 'As mudanças viram uma pergunta nova, para não mexer nas respostas que já chegaram.'
+            : 'As mudanças valem para o banco de perguntas e para os formulários em que ela está.'
+        }
         voltarPara={LISTA}
       />
 
@@ -41,26 +52,20 @@ export function EditarPerguntaPage() {
         key={pergunta.data.idPergunta}
         idPergunta={id}
         inicial={rascunhoDaPergunta(pergunta.data)}
-        travada={travada}
         textoBotao="Salvar alterações"
         rotuloLimpar="Desfazer alterações"
         aviso={
-          travada ? (
-            <AvisoDeEdicao travado>
+          jaEnviada ? (
+            <AvisoDeEdicao>
               <p className="font-semibold">
                 Essa pergunta já foi enviada aos egressos em {listarTitulos(disparados.map((f) => f.titulo))}.
               </p>
               <p>
-                O enunciado e o jeito de responder ficam travados, para não mudar o sentido das respostas que já chegaram. Dá para mudar o texto de apoio e as etiquetas.
+                Se você mudar o enunciado ou o jeito de responder, o sistema cria outra pergunta a partir desta. A antiga sai do banco e continua só
+                nos formulários já disparados, com as respostas dela.
+                {abertos.length > 0 && ` A nova entra no lugar da antiga em ${listarTitulos(abertos.map((f) => f.titulo))}.`}
               </p>
-              <button
-                type="button"
-                onClick={() => navigate('/perguntas/criar', { state: { idOrigem: id } })}
-                className="mt-2 inline-flex cursor-pointer items-center gap-1.5 rounded-lg border border-pasta-400 bg-white px-3 py-1.5 text-sm font-semibold text-pasta-700 transition-colors hover:bg-pasta-100"
-              >
-                <Copy size={15} aria-hidden="true" />
-                Duplicar e editar
-              </button>
+              <p>Mudar só as etiquetas não cria outra pergunta.</p>
             </AvisoDeEdicao>
           ) : formularios.length > 0 ? (
             <AvisoDeEdicao>
@@ -71,8 +76,17 @@ export function EditarPerguntaPage() {
           ) : undefined
         }
         onSalvar={async (dados) => {
-          await atualizar.mutateAsync({ id, dados })
-          navigate(LISTA, { state: { idDestaque: id, rotulo: 'Editada', mensagem: 'A pergunta foi atualizada.' } })
+          const salva = await atualizar.mutateAsync({ id, dados })
+          const criouOutra = salva.idPergunta !== id
+          navigate(LISTA, {
+            state: {
+              idDestaque: salva.idPergunta,
+              rotulo: criouOutra ? 'Nova' : 'Editada',
+              mensagem: criouOutra
+                ? 'Criamos uma pergunta nova com as mudanças. A antiga foi desativada e continua nos formulários já disparados.'
+                : 'A pergunta foi atualizada.',
+            },
+          })
         }}
       />
     </section>

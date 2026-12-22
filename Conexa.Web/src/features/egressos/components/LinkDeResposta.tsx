@@ -2,7 +2,7 @@ import { useState } from 'react'
 import { Check, Copy, ExternalLink } from 'lucide-react'
 
 const classeBotao =
-  'inline-flex cursor-pointer items-center gap-1.5 rounded-md border border-borda-forte bg-white px-2.5 py-1 text-xs font-medium text-aero-800 transition-colors hover:border-aero-400'
+  'inline-flex cursor-pointer items-center gap-1.5 rounded-md border border-borda-forte bg-campo px-2.5 py-1 text-xs font-medium text-aero-800 transition-colors hover:border-aero-400'
 
 export function LinkDeResposta({ codigo }: { codigo: string }) {
   const [copiado, setCopiado] = useState(false)

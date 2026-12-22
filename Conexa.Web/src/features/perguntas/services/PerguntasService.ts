@@ -3,10 +3,11 @@ import type { FiltroPerguntas, NovaPergunta, OpcoesPergunta, PerguntaCriadaInfo,
 
 export interface PerguntasService {
   listar(filtro: FiltroPerguntas, pagina: PaginaRequest): Promise<PaginaResultado<PerguntaItem>>
-  obterResumo(): Promise<ResumoPerguntas>
+  obterResumo(filtro: FiltroPerguntas): Promise<ResumoPerguntas>
   obterOpcoes(): Promise<OpcoesPergunta>
   criar(dados: NovaPergunta): Promise<PerguntaCriadaInfo>
   obter(idPergunta: number): Promise<PerguntaEdicao | null>
   atualizar(idPergunta: number, dados: NovaPergunta): Promise<PerguntaCriadaInfo>
+  mudarAtivacao(idPergunta: number, ativa: boolean): Promise<void>
   excluir(idPergunta: number): Promise<void>
 }

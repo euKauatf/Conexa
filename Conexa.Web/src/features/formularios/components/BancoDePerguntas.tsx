@@ -1,28 +1,41 @@
-import { useState } from 'react'
+import { useState, type ReactNode } from 'react'
 import { Plus, Search, Sparkles, SquarePen } from 'lucide-react'
 import { rotuloTipoPergunta, TipoPergunta } from '@/domain'
 import { TipoPerguntaBadge } from '@/features/perguntas/components/TipoPerguntaBadge'
 import { TextoRico } from '@/shared/components/TextoRico'
 import { pontuarBusca } from '@/shared/utils/similaridade'
 import { textoSemFormatacao } from '@/shared/utils/textoRico'
-import { compartilhaEtiqueta } from '../regras'
+import { compartilhaEtiqueta, mesmoEnunciado } from '../regras'
 import type { EtiquetaOpcao, PerguntaDisponivel } from '../types'
 
 const PONTO_EXATO = 0.9
 
 interface BancoDePerguntasProps {
   perguntas: PerguntaDisponivel[]
+  perguntasDoFormulario: PerguntaDisponivel[]
   etiquetas: EtiquetaOpcao[]
   idsEtiquetasDoFormulario: number[]
   carregando: boolean
+  erro: boolean
+  onTentarDeNovo: () => void
   onAdicionar: (idPergunta: number) => void
   onCriar: (texto: string) => void
 }
 
 const classeSelect =
-  'min-w-0 cursor-pointer rounded-lg border border-borda-forte bg-white px-2 py-1.5 text-sm outline-none focus:border-aero-500'
+  'min-w-0 cursor-pointer rounded-lg border border-borda-forte bg-campo px-2 py-1.5 text-sm outline-none focus:border-aero-500'
 
-export function BancoDePerguntas({ perguntas, etiquetas, idsEtiquetasDoFormulario, carregando, onAdicionar, onCriar }: BancoDePerguntasProps) {
+export function BancoDePerguntas({
+  perguntas,
+  perguntasDoFormulario,
+  etiquetas,
+  idsEtiquetasDoFormulario,
+  carregando,
+  erro,
+  onTentarDeNovo,
+  onAdicionar,
+  onCriar,
+}: BancoDePerguntasProps) {
   const [busca, setBusca] = useState('')
   const [tipo, setTipo] = useState<TipoPergunta | undefined>()
   const [idEtiqueta, setIdEtiqueta] = useState<number | undefined>()
@@ -45,13 +58,45 @@ export function BancoDePerguntas({ perguntas, etiquetas, idsEtiquetasDoFormulari
     )
 
   const temExata = visiveis.some(({ nota }) => nota >= PONTO_EXATO)
-  const podeCriar = termo.length >= 3 && !carregando && !temExata
+  const igualNoFormulario = perguntasDoFormulario.findIndex((p) => mesmoEnunciado(p.texto, termo))
+  const achadaNoFormulario =
+    igualNoFormulario !== -1 ? igualNoFormulario : perguntasDoFormulario.findIndex((p) => pontuarBusca(termo, p.texto) >= PONTO_EXATO)
+  const igualEscondida = !temExata && perguntas.some((p) => mesmoEnunciado(p.texto, termo))
+  const podeCriar = termo.length >= 3 && !carregando && !erro && !temExata && igualNoFormulario === -1 && !igualEscondida
   const etiquetaPorId = new Map(etiquetas.map((e) => [e.idEtiqueta, e]))
+
+  function limparFiltros() {
+    setTipo(undefined)
+    setIdEtiqueta(undefined)
+    setSoDoTema(false)
+  }
+
+  function avisoDaBusca(): ReactNode {
+    if (!termo || carregando || temExata) return null
+    if (igualEscondida) {
+      return (
+        <>
+          Essa pergunta já existe no banco, mas os filtros acima a escondem.{' '}
+          <button type="button" onClick={limparFiltros} className="cursor-pointer font-semibold underline underline-offset-2">
+            Limpar filtros
+          </button>
+        </>
+      )
+    }
+    if (igualNoFormulario !== -1) return `Essa pergunta já está no formulário, na posição ${igualNoFormulario + 1}.`
+    if (achadaNoFormulario !== -1) {
+      return `Já está no formulário, na posição ${achadaNoFormulario + 1}: “${textoSemFormatacao(perguntasDoFormulario[achadaNoFormulario].texto)}”.`
+    }
+    if (visiveis.length > 0) return `Nada igual a “${termo}”. Estas são as mais parecidas.`
+    return null
+  }
+
+  const aviso = avisoDaBusca()
 
   return (
     <div className="flex min-h-0 flex-col rounded-lg border border-borda-forte bg-papel-2/60">
       <div className="space-y-2 border-b border-borda p-3">
-        <label className="flex items-center gap-2 rounded-lg border border-borda-forte bg-white px-2.5 py-1.5 focus-within:border-aero-500">
+        <label className="flex items-center gap-2 rounded-lg border border-borda-forte bg-campo px-2.5 py-1.5 focus-within:border-aero-500">
           <Search size={15} className="text-texto-suave" aria-hidden="true" />
           <span className="sr-only">Buscar no banco de perguntas</span>
           <input
@@ -114,9 +159,14 @@ export function BancoDePerguntas({ perguntas, etiquetas, idsEtiquetasDoFormulari
         </label>
       </div>
 
-      {termo && !carregando && visiveis.length > 0 && !temExata && (
-        <p className="border-b border-borda bg-pasta-50 px-3 py-1.5 text-xs text-pasta-700">
-          Nada igual a “{termo}”. Estas são as mais parecidas.
+      {aviso && <p className="border-b border-borda bg-pasta-50 px-3 py-1.5 text-xs text-pasta-700">{aviso}</p>}
+
+      {erro && (
+        <p role="alert" className="border-b border-borda bg-perigo-fundo px-3 py-2 text-xs text-perigo">
+          Não foi possível carregar o banco de perguntas.{' '}
+          <button type="button" onClick={onTentarDeNovo} className="cursor-pointer font-semibold underline underline-offset-2">
+            Tentar de novo
+          </button>
         </p>
       )}
 
@@ -128,16 +178,16 @@ export function BancoDePerguntas({ perguntas, etiquetas, idsEtiquetasDoFormulari
             </li>
           ))}
 
-        {!carregando && visiveis.length === 0 && (
+        {!carregando && !erro && visiveis.length === 0 && (
           <li className="px-4 py-8 text-center text-sm text-texto-suave">
-            {perguntas.length === 0 ? 'Todas as perguntas do banco já estão no formulário.' : 'Nenhuma pergunta encontrada.'}
+            {perguntas.length === 0 ? 'Todas as perguntas do banco já estão no formulário.' : aviso ? 'Nenhuma outra pergunta encontrada.' : 'Nenhuma pergunta encontrada.'}
           </li>
         )}
 
         {visiveis.map(({ pergunta }) => {
           const sugerida = compartilhaEtiqueta(pergunta, idsEtiquetasDoFormulario)
           return (
-            <li key={pergunta.idPergunta} className="flex items-start gap-3 p-3 transition-colors hover:bg-white/70">
+            <li key={pergunta.idPergunta} className="flex items-start gap-3 p-3 transition-colors hover:bg-campo/70">
               <div className="min-w-0 flex-1">
                 <p className="text-sm leading-snug text-texto">
                   <TextoRico texto={pergunta.texto} />
@@ -145,7 +195,7 @@ export function BancoDePerguntas({ perguntas, etiquetas, idsEtiquetasDoFormulari
                 <div className="mt-1.5 flex flex-wrap items-center gap-1.5">
                   <TipoPerguntaBadge tipo={pergunta.tipo} />
                   {sugerida && (
-                    <span className="inline-flex items-center gap-1 rounded-md bg-pasta-100 px-1.5 py-0.5 text-[0.68rem] font-medium text-pasta-700">
+                    <span className="inline-flex items-center gap-1 rounded-md bg-pasta-100 px-1.5 py-0.5 text-mini font-medium text-pasta-700">
                       <Sparkles size={11} aria-hidden="true" />
                       Sugerida
                     </span>
@@ -164,7 +214,7 @@ export function BancoDePerguntas({ perguntas, etiquetas, idsEtiquetasDoFormulari
                       </span>
                     )
                   })}
-                  <span className="text-[0.68rem] text-texto-suave">
+                  <span className="text-mini text-texto-suave">
                     {pergunta.usosEmFormularios === 0
                       ? 'nunca usada'
                       : `em ${pergunta.usosEmFormularios} ${pergunta.usosEmFormularios === 1 ? 'formulário' : 'formulários'}`}
@@ -176,7 +226,7 @@ export function BancoDePerguntas({ perguntas, etiquetas, idsEtiquetasDoFormulari
                 onClick={() => onAdicionar(pergunta.idPergunta)}
                 aria-label={`Adicionar ao formulário: ${textoSemFormatacao(pergunta.texto)}`}
                 title="Adicionar ao formulário"
-                className="grid size-8 shrink-0 cursor-pointer place-items-center rounded-lg border border-borda-forte bg-white text-aero-700 transition-colors hover:border-aero-500 hover:bg-aero-50"
+                className="grid size-8 shrink-0 cursor-pointer place-items-center rounded-lg border border-borda-forte bg-campo text-aero-700 transition-colors hover:border-aero-500 hover:bg-aero-50"
               >
                 <Plus size={16} aria-hidden="true" />
               </button>
@@ -191,7 +241,7 @@ export function BancoDePerguntas({ perguntas, etiquetas, idsEtiquetasDoFormulari
           onClick={() => onCriar(termo)}
           className="flex cursor-pointer items-center gap-3 rounded-b-lg border-t border-dashed border-aero-300 bg-aero-50 px-3 py-3 text-left transition-colors hover:bg-aero-100"
         >
-          <span className="grid size-8 shrink-0 place-items-center rounded-lg bg-aero-800 text-white">
+          <span className="grid size-8 shrink-0 place-items-center rounded-lg bg-aero-800 text-sobre-cor">
             <SquarePen size={15} aria-hidden="true" />
           </span>
           <span className="min-w-0">

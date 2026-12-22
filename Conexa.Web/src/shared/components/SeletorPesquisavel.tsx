@@ -1,8 +1,13 @@
 import { useMemo, useState } from 'react'
-import { Search, X } from 'lucide-react'
+import { Plus, Search, X } from 'lucide-react'
 import { normalizar } from '@/shared/utils/texto'
 import type { AtributosDoCampo } from './Campo'
 import { classeEntrada } from './estilos'
+
+export interface CriacaoNoSeletor {
+  rotulo: string
+  onCriar: (texto: string) => void
+}
 
 export interface ItemPesquisavel {
   id: number
@@ -17,9 +22,10 @@ interface SeletorPesquisavelProps {
   atributos: AtributosDoCampo
   placeholder: string
   carregando?: boolean
+  criacao?: CriacaoNoSeletor
 }
 
-export function SeletorPesquisavel({ itens, selecionados, onChange, atributos, placeholder, carregando }: SeletorPesquisavelProps) {
+export function SeletorPesquisavel({ itens, selecionados, onChange, atributos, placeholder, carregando, criacao }: SeletorPesquisavelProps) {
   const [busca, setBusca] = useState('')
 
   const filtrados = useMemo(() => {
@@ -29,6 +35,11 @@ export function SeletorPesquisavel({ itens, selecionados, onChange, atributos, p
   }, [itens, busca])
 
   const escolhidos = itens.filter((item) => selecionados.includes(item.id))
+
+  function criar() {
+    criacao?.onCriar(busca.trim())
+    setBusca('')
+  }
 
   function alternar(id: number) {
     onChange(selecionados.includes(id) ? selecionados.filter((v) => v !== id) : [...selecionados, id])
@@ -57,7 +68,7 @@ export function SeletorPesquisavel({ itens, selecionados, onChange, atributos, p
         </ul>
       )}
 
-      <div className="overflow-hidden rounded-lg border border-borda-forte bg-white">
+      <div className="overflow-hidden rounded-lg border border-borda-forte bg-campo">
         <div className="relative border-b border-borda">
           <Search size={15} className="absolute top-1/2 left-3 -translate-y-1/2 text-texto-suave" aria-hidden="true" />
           <input
@@ -65,6 +76,11 @@ export function SeletorPesquisavel({ itens, selecionados, onChange, atributos, p
             type="search"
             value={busca}
             onChange={(e) => setBusca(e.target.value)}
+            onKeyDown={(e) => {
+              if (e.key !== 'Enter') return
+              e.preventDefault()
+              if (criacao && busca.trim() && filtrados.length === 0) criar()
+            }}
             placeholder={placeholder}
             className={`${classeEntrada} rounded-none border-0 pl-9 focus:ring-0`}
           />
@@ -101,7 +117,21 @@ export function SeletorPesquisavel({ itens, selecionados, onChange, atributos, p
           })}
         </ul>
 
-        <p className="border-t border-borda bg-papel-2 px-3 py-1.5 font-mono text-[0.68rem] text-texto-suave">
+        {criacao && !carregando && (
+          <button
+            type="button"
+            onClick={criar}
+            className="flex w-full cursor-pointer items-center gap-2 border-t border-dashed border-aero-300 bg-aero-50 px-3 py-2.5 text-left text-sm font-medium text-aero-800 transition-colors hover:bg-aero-100"
+          >
+            <Plus size={16} className="shrink-0" aria-hidden="true" />
+            <span className="min-w-0 truncate">
+              {criacao.rotulo}
+              {busca.trim() && ` “${busca.trim()}”`}
+            </span>
+          </button>
+        )}
+
+        <p className="border-t border-borda bg-papel-2 px-3 py-1.5 text-xs text-texto-suave">
           {selecionados.length} selecionado{selecionados.length === 1 ? '' : 's'} · {filtrados.length} de {itens.length}
         </p>
       </div>

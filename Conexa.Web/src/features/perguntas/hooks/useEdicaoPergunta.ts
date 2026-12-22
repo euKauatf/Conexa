@@ -24,6 +24,16 @@ export function useAtualizarPergunta() {
   })
 }
 
+export function useMudarAtivacaoPergunta() {
+  const { perguntas } = useServices()
+  const atualizarCadastros = useAtualizarCadastros()
+
+  return useMutation({
+    mutationFn: ({ id, ativa }: { id: number; ativa: boolean }) => perguntas.mudarAtivacao(id, ativa),
+    onSuccess: atualizarCadastros,
+  })
+}
+
 export function useExcluirPergunta() {
   const { perguntas } = useServices()
   const atualizarCadastros = useAtualizarCadastros()

@@ -1,6 +1,7 @@
 import { rotuloTipoPergunta, TipoPergunta } from '@/domain'
 import { gerarCsv } from '@/shared/utils/csv'
-import { media, percentual, rotuloDaContagem, semMarcacao } from './formatos'
+import { textoSemFormatacao } from '@/shared/utils/textoRico'
+import { explicacaoDaProtecao, media, percentual, rotuloDaContagem } from './formatos'
 import type { ResultadoFormulario, TabelaAnonima } from './types'
 
 export function csvDoResumo(resultado: ResultadoFormulario, recorte: string): string {
@@ -9,16 +10,25 @@ export function csvDoResumo(resultado: ResultadoFormulario, recorte: string): st
     ['Formulário', resultado.titulo],
     ['Recorte', recorte],
     ['Enviados', participacao.enviados],
-    ['Receberam', participacao.entregues],
-    ['Responderam', participacao.respondidos],
+    ['Chegaram', participacao.entregues],
+    ['Respostas', participacao.respondidos],
+    ['Pessoas que responderam', participacao.pessoas],
     ['Taxa de resposta', percentual(participacao.respondidos, participacao.entregues)],
     [],
     ['Pergunta', 'Tipo', 'Resposta', 'Quantidade', 'Percentual'],
   ]
 
   for (const pergunta of resultado.perguntas) {
-    const texto = semMarcacao(pergunta.texto)
+    const texto = textoSemFormatacao(pergunta.texto)
     const tipo = rotuloTipoPergunta[pergunta.tipo]
+    if (pergunta.respondidas === 0) {
+      linhas.push([texto, tipo, 'Nenhuma resposta', 0, ''])
+      continue
+    }
+    if (pergunta.protecao !== 'nenhuma') {
+      linhas.push([texto, tipo, `Oculto: ${explicacaoDaProtecao[pergunta.protecao]}`, '', ''])
+      continue
+    }
     if (pergunta.tipo === TipoPergunta.TextoLivre) {
       for (const comentario of pergunta.textos) linhas.push([texto, tipo, comentario, '', ''])
       continue

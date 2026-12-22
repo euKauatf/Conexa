@@ -16,16 +16,28 @@ export interface RascunhoEtiqueta {
 
 export type ErrosEtiqueta = Partial<Record<keyof RascunhoEtiqueta, string>>
 
+export interface EtiquetaOpcao {
+  idEtiqueta: number
+  titulo: string
+  cor: CorEtiqueta
+  tipo: TipoEtiqueta
+  nomesCursos: string[]
+}
+
 export interface CursoOpcao {
   idCurso: number
   nome: string
+}
+
+export interface PerguntaOpcao extends PerguntaResumo {
+  ativa: boolean
 }
 
 export interface OpcoesEtiqueta {
   cursos: CursoOpcao[]
   periodosLetivos: string[]
   formularios: FormularioResumo[]
-  perguntas: PerguntaResumo[]
+  perguntas: PerguntaOpcao[]
 }
 
 export type FiltroUso = 'qualquer' | 'com' | 'sem'
@@ -52,6 +64,7 @@ export interface EtiquetaResumo extends Etiqueta {
 
 export interface ResumoEtiquetas {
   total: number
+  totalGeral: number
   genericas: number
   especificas: number
   semUso: number

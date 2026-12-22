@@ -3,11 +3,15 @@ import type { ErrosEtiqueta, NovaEtiqueta, RascunhoEtiqueta } from './types'
 export const LIMITE_TITULO = 60
 export const LIMITE_DESCRICAO = 280
 
+export function limparTitulo(titulo: string): string {
+  return titulo.trim().replace(/\s+/g, ' ')
+}
+
 type ResultadoValidacao = { valido: true; dados: NovaEtiqueta } | { valido: false; erros: ErrosEtiqueta }
 
 export function validarEtiqueta(rascunho: RascunhoEtiqueta): ResultadoValidacao {
   const erros: ErrosEtiqueta = {}
-  const titulo = rascunho.titulo.trim()
+  const titulo = limparTitulo(rascunho.titulo)
   const descricao = rascunho.descricao.trim()
 
   if (!titulo) erros.titulo = 'Dê um título para a etiqueta.'

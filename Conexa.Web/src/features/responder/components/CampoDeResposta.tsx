@@ -15,19 +15,18 @@ interface CampoDeRespostaProps {
 }
 
 const classeOpcao =
-  'flex min-h-12 cursor-pointer items-center gap-3 rounded-lg border border-borda-forte bg-white px-3.5 py-3 text-[1.05rem] leading-snug text-texto sm:min-h-11 sm:py-2.5 sm:text-[0.95rem] transition-colors hover:border-aero-400 hover:bg-aero-50 has-checked:border-aero-700 has-checked:bg-aero-50 has-checked:shadow-[inset_3px_0_0_var(--color-aero-700)] has-focus-visible:outline-2 has-focus-visible:outline-div-6'
+  'flex min-h-12 cursor-pointer items-center gap-3 rounded-lg border border-borda-forte bg-campo px-3.5 py-3 text-[1.05rem] leading-snug text-texto sm:min-h-11 sm:py-2.5 sm:text-[0.95rem] transition-colors hover:border-aero-400 hover:bg-aero-50 has-checked:border-aero-700 has-checked:bg-aero-50 has-checked:shadow-[inset_3px_0_0_var(--color-aero-700)] has-focus-visible:outline-2 has-focus-visible:outline-div-6'
 
 function Enunciado({ pergunta, numero }: Pick<CampoDeRespostaProps, 'pergunta' | 'numero'>) {
   return (
     <span className="flex items-start gap-3">
       <span
-        className="mt-0.5 grid size-7 shrink-0 place-items-center rounded-md bg-(--cor-pergunta) font-mono text-xs font-semibold text-estojo-escuro"
+        className="mt-0.5 grid size-7 shrink-0 place-items-center rounded-md bg-(--cor-pergunta) font-mono text-xs font-semibold text-tinta"
         aria-hidden="true"
       >
         {numero}
       </span>
-      <span className="min-w-0">
-      <span className="block text-[1.15rem] leading-snug font-semibold text-aero-800 sm:text-[1.02rem]">
+      <span className="block min-w-0 text-[1.15rem] leading-snug font-semibold text-aero-800 sm:text-[1.02rem]">
         <span className="sr-only">Pergunta {numero}: </span>
         <TextoRico texto={pergunta.texto} />
         {pergunta.obrigatoria && (
@@ -36,8 +35,6 @@ function Enunciado({ pergunta, numero }: Pick<CampoDeRespostaProps, 'pergunta' |
           </span>
         )}
         {pergunta.obrigatoria && <span className="sr-only"> (obrigatória)</span>}
-      </span>
-      {pergunta.ajuda && <span className="mt-1 block text-[0.95rem] text-texto-suave sm:text-sm">{pergunta.ajuda}</span>}
       </span>
     </span>
   )
@@ -107,7 +104,7 @@ function Nota({ pergunta, resposta, onChange }: CampoDeRespostaProps) {
               aria-label={rotulo(nota)}
               className="peer sr-only"
             />
-            <span className="grid h-12 place-items-center rounded-lg border border-borda-forte bg-white font-mono text-lg font-semibold sm:h-11 sm:text-base text-aero-800 tabular-nums transition-colors peer-checked:border-aero-800 peer-checked:bg-aero-800 peer-checked:text-white peer-focus-visible:outline-2 peer-focus-visible:outline-div-6 hover:border-aero-400 hover:bg-aero-50 peer-checked:hover:bg-aero-800">
+            <span className="grid h-12 place-items-center rounded-lg border border-borda-forte bg-campo font-mono text-lg font-semibold sm:h-11 sm:text-base text-aero-800 tabular-nums transition-colors peer-checked:border-aero-800 peer-checked:bg-aero-800 peer-checked:text-sobre-cor peer-focus-visible:outline-2 peer-focus-visible:outline-div-6 hover:border-aero-400 hover:bg-aero-50 peer-checked:hover:bg-aero-800">
               {nota}
             </span>
           </label>
@@ -159,9 +156,9 @@ function TextoLivre({ pergunta, resposta, onChange, erro }: CampoDeRespostaProps
         aria-invalid={erro ? true : undefined}
         aria-describedby={erro ? `erro-${pergunta.idPergunta}` : undefined}
         placeholder="Sua resposta"
-        className="block w-full resize-y rounded-lg border border-borda-forte bg-white px-3.5 py-3 text-base text-texto outline-none sm:text-[0.95rem] placeholder:text-texto-suave/70 focus:border-aero-500 focus:ring-2 focus:ring-aero-100 aria-invalid:border-perigo"
+        className="block w-full resize-y rounded-lg border border-borda-forte bg-campo px-3.5 py-3 text-base text-texto outline-none sm:text-[0.95rem] placeholder:text-texto-suave/70 focus:border-aero-500 focus:ring-2 focus:ring-aero-100 aria-invalid:border-perigo"
       />
-      <p className="mt-1 text-right font-mono text-xs text-texto-suave sm:text-[0.7rem]" aria-hidden="true">
+      <p className="mt-1 text-right font-mono text-xs text-texto-suave sm:text-mini" aria-hidden="true">
         {texto.length}/{LIMITE_TEXTO_LIVRE}
       </p>
     </div>

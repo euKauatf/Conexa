@@ -25,7 +25,7 @@ export function SeletorTipoPergunta({ valor, onChange, atributos }: SeletorTipoP
         return (
           <label
             key={opcao}
-            className={`flex cursor-pointer items-start gap-3 rounded-lg border bg-white p-3 transition-colors has-focus-visible:ring-2 has-focus-visible:ring-aero-300 ${
+            className={`flex cursor-pointer items-start gap-3 rounded-lg border bg-campo p-3 transition-colors has-focus-visible:ring-2 has-focus-visible:ring-aero-300 ${
               ativo ? 'border-aero-700 bg-aero-50' : atributos['aria-invalid'] ? 'border-perigo' : 'border-borda-forte hover:border-aero-400'
             }`}
           >
@@ -37,7 +37,7 @@ export function SeletorTipoPergunta({ valor, onChange, atributos }: SeletorTipoP
               onChange={() => onChange(opcao)}
               aria-describedby={atributos['aria-describedby']}
             />
-            <span className={`grid size-8 shrink-0 place-items-center rounded-md ${ativo ? 'bg-aero-800 text-white' : 'bg-papel-2 text-aero-700'}`}>
+            <span className={`grid size-8 shrink-0 place-items-center rounded-md ${ativo ? 'bg-aero-800 text-sobre-cor' : 'bg-papel-2 text-aero-700'}`}>
               <Icone size={16} aria-hidden="true" />
             </span>
             <span>

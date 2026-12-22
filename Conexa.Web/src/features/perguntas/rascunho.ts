@@ -2,7 +2,6 @@ import type { PerguntaCriadaInfo, RascunhoPergunta } from './types'
 
 export const RASCUNHO_PERGUNTA_VAZIO: RascunhoPergunta = {
   texto: '',
-  ajuda: '',
   obrigatoria: true,
   opcoes: ['', ''],
   escala: { minimo: 1, maximo: 5, rotuloMinimo: '', rotuloMaximo: '' },
@@ -12,7 +11,6 @@ export const RASCUNHO_PERGUNTA_VAZIO: RascunhoPergunta = {
 export function rascunhoDaPergunta(pergunta: PerguntaCriadaInfo): RascunhoPergunta {
   return {
     texto: pergunta.texto,
-    ajuda: pergunta.ajuda ?? '',
     tipo: pergunta.tipo,
     obrigatoria: pergunta.obrigatoria,
     opcoes: pergunta.opcoes.length ? [...pergunta.opcoes] : [...RASCUNHO_PERGUNTA_VAZIO.opcoes],

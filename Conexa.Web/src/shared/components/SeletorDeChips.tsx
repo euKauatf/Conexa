@@ -29,8 +29,8 @@ export function SeletorDeChips<T extends string | number>({ opcoes, selecionados
             onClick={() => alternar(valor)}
             className={`inline-flex cursor-pointer items-center gap-1.5 rounded-full border px-3 py-1.5 text-sm transition-colors ${
               ativo
-                ? 'border-aero-800 bg-aero-800 text-white'
-                : `bg-white text-texto hover:border-aero-400 ${invalido ? 'border-perigo' : 'border-borda-forte'}`
+                ? 'border-aero-800 bg-aero-800 text-sobre-cor'
+                : `bg-campo text-texto hover:border-aero-400 ${invalido ? 'border-perigo' : 'border-borda-forte'}`
             }`}
           >
             {ativo && <Check size={14} aria-hidden="true" />}

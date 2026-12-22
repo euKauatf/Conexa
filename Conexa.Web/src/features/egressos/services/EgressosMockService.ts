@@ -46,36 +46,37 @@ function paraResumo(pessoa: Pessoa): EgressoResumo {
   }
 }
 
+function filtrar(filtro: FiltroEgressos): Pessoa[] {
+  const termo = filtro.busca.trim()
+  const etiqueta = etiquetas.find((e) => e.idEtiqueta === filtro.idEtiqueta)
+
+  return pessoas
+    .map((pessoa) => ({ pessoa, nota: pontuar(termo, pessoa) }))
+    .filter(({ nota }) => nota > 0)
+    .filter(({ pessoa }) => filtro.idCurso === undefined || cursoDa(pessoa).idCurso === filtro.idCurso)
+    .filter(({ pessoa }) => !filtro.periodoDe || turmaDa(pessoa).periodoLetivo >= filtro.periodoDe)
+    .filter(({ pessoa }) => !filtro.periodoAte || turmaDa(pessoa).periodoLetivo <= filtro.periodoAte)
+    .filter(({ pessoa }) => filtro.situacoes.length === 0 || filtro.situacoes.includes(pessoa.situacao))
+    .filter(({ pessoa }) => !etiqueta || pessoaNaEtiqueta(pessoa, turmaDa(pessoa), etiqueta))
+    .filter(({ pessoa }) => !filtro.contato || contatoDa(pessoa) === filtro.contato)
+    .sort((a, b) => b.nota - a.nota || a.pessoa.nome.localeCompare(b.pessoa.nome))
+    .map(({ pessoa }) => pessoa)
+}
+
 export class EgressosMockService implements EgressosService {
   async listar(filtro: FiltroEgressos, pagina: PaginaRequest): Promise<PaginaResultado<EgressoResumo>> {
     await simularAtraso()
-    const termo = filtro.busca.trim()
-    const etiqueta = etiquetas.find((e) => e.idEtiqueta === filtro.idEtiqueta)
-
-    const filtradas = pessoas
-      .map((pessoa) => ({ pessoa, nota: pontuar(termo, pessoa) }))
-      .filter(({ nota }) => nota > 0)
-      .filter(({ pessoa }) => filtro.idCurso === undefined || cursoDa(pessoa).idCurso === filtro.idCurso)
-      .filter(({ pessoa }) => !filtro.periodoDe || turmaDa(pessoa).periodoLetivo >= filtro.periodoDe)
-      .filter(({ pessoa }) => !filtro.periodoAte || turmaDa(pessoa).periodoLetivo <= filtro.periodoAte)
-      .filter(({ pessoa }) => filtro.situacoes.length === 0 || filtro.situacoes.includes(pessoa.situacao))
-      .filter(({ pessoa }) => !etiqueta || pessoaNaEtiqueta(pessoa, turmaDa(pessoa), etiqueta))
-      .filter(({ pessoa }) => !filtro.contato || contatoDa(pessoa) === filtro.contato)
-      .sort((a, b) => b.nota - a.nota || a.pessoa.nome.localeCompare(b.pessoa.nome))
-
-    return paginar(
-      filtradas.map(({ pessoa }) => paraResumo(pessoa)),
-      pagina,
-    )
+    return paginar(filtrar(filtro).map(paraResumo), pagina)
   }
 
-  async obterResumo(): Promise<ResumoEgressos> {
+  async obterResumo(filtro: FiltroEgressos): Promise<ResumoEgressos> {
     await simularAtraso()
+    const deTodasAsSituacoes = filtrar({ ...filtro, situacoes: [] })
     const porSituacao = Object.fromEntries(
-      Object.values(Situacao).map((s) => [s, pessoas.filter((p) => p.situacao === s).length]),
+      Object.values(Situacao).map((s) => [s, deTodasAsSituacoes.filter((p) => p.situacao === s).length]),
     ) as Record<Situacao, number>
 
-    return { total: pessoas.length, porSituacao }
+    return { total: filtrar(filtro).length, totalGeral: pessoas.length, porSituacao }
   }
 
   async obterOpcoes(): Promise<OpcoesEgressos> {

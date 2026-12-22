@@ -83,6 +83,7 @@ export const perguntas: PerguntaDoBanco[] = [
     tipo: TipoPergunta.SimNao,
     obrigatoria: true,
     opcoes: [],
+    ativa: true,
     dataCriacao: '2026-11-02T10:00:00Z',
   },
   {
@@ -91,15 +92,16 @@ export const perguntas: PerguntaDoBanco[] = [
     tipo: TipoPergunta.SimNao,
     obrigatoria: true,
     opcoes: [],
+    ativa: true,
     dataCriacao: '2026-11-02T10:05:00Z',
   },
   {
     idPergunta: 3,
     texto: 'Qual é a sua faixa salarial atual?',
-    ajuda: 'Considere só a renda do trabalho principal.',
     tipo: TipoPergunta.EscolhaUnica,
     obrigatoria: false,
     opcoes: ['Até 2 salários mínimos', 'De 2 a 5 salários mínimos', 'Mais de 5 salários mínimos'],
+    ativa: true,
     dataCriacao: '2026-11-02T10:10:00Z',
   },
   {
@@ -109,6 +111,7 @@ export const perguntas: PerguntaDoBanco[] = [
     obrigatoria: true,
     opcoes: [],
     escala: { minimo: 1, maximo: 5, rotuloMinimo: 'Muito ruim', rotuloMaximo: 'Excelente' },
+    ativa: true,
     dataCriacao: '2026-11-05T14:00:00Z',
   },
   {
@@ -117,6 +120,7 @@ export const perguntas: PerguntaDoBanco[] = [
     tipo: TipoPergunta.SimNao,
     obrigatoria: false,
     opcoes: [],
+    ativa: true,
     dataCriacao: '2026-11-05T14:10:00Z',
   },
   {
@@ -125,6 +129,7 @@ export const perguntas: PerguntaDoBanco[] = [
     tipo: TipoPergunta.EscolhaUnica,
     obrigatoria: true,
     opcoes: ['Dificuldade financeira', 'Mudança de cidade', 'Não me identifiquei com o curso', 'Outro motivo'],
+    ativa: true,
     dataCriacao: '2026-11-09T09:00:00Z',
   },
   {
@@ -133,15 +138,16 @@ export const perguntas: PerguntaDoBanco[] = [
     tipo: TipoPergunta.SimNao,
     obrigatoria: true,
     opcoes: [],
+    ativa: true,
     dataCriacao: '2026-11-09T09:10:00Z',
   },
   {
     idPergunta: 8,
     texto: 'Quais competências o curso ajudou a desenvolver?',
-    ajuda: 'Marque todas que se aplicam.',
     tipo: TipoPergunta.MultiplaEscolha,
     obrigatoria: false,
     opcoes: ['Comunicação', 'Trabalho em equipe', 'Liderança', 'Raciocínio técnico'],
+    ativa: true,
     dataCriacao: '2026-11-12T16:00:00Z',
   },
   {
@@ -150,6 +156,7 @@ export const perguntas: PerguntaDoBanco[] = [
     tipo: TipoPergunta.TextoLivre,
     obrigatoria: false,
     opcoes: [],
+    ativa: true,
     dataCriacao: '2026-11-12T16:10:00Z',
   },
   {
@@ -158,6 +165,7 @@ export const perguntas: PerguntaDoBanco[] = [
     tipo: TipoPergunta.SimNao,
     obrigatoria: true,
     opcoes: [],
+    ativa: true,
     dataCriacao: '2026-11-20T11:00:00Z',
   },
 ]
