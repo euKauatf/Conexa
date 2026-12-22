@@ -12,7 +12,7 @@ export function ContatoBadge({ contato }: { contato: StatusContato }) {
   const { classe, Icone } = ESTILO[contato]
 
   return (
-    <span className={`inline-flex items-center gap-1.5 text-xs font-medium whitespace-nowrap ${classe}`}>
+    <span className={`inline-flex items-center gap-1.5 align-middle text-xs font-medium whitespace-nowrap ${classe}`}>
       <Icone size={14} aria-hidden="true" />
       {rotuloContato[contato]}
     </span>

@@ -29,7 +29,7 @@ const COR_STATUS: Record<StatusEnvio, string> = {
 
 function Bloco({ titulo, children }: { titulo: string; children: ReactNode }) {
   return (
-    <section className="border-b border-dashed border-borda-forte pb-5 last:border-0 last:pb-0">
+    <section className="border-b border-borda pb-5 last:border-0 last:pb-0">
       <h3 className="mb-3 text-xs font-semibold text-texto">{titulo}</h3>
       {children}
     </section>
@@ -155,7 +155,7 @@ export function FichaEgressoPainel({ idPessoa, onFechar }: FichaEgressoPainelPro
 
           <Bloco titulo="Formulários recebidos">
             {ficha.envios.length ? (
-              <ol className="space-y-4 border-l border-dashed border-borda-forte pl-0 [&>li]:-ml-[5px]">
+              <ol className="space-y-4 border-l border-borda pl-0 [&>li]:-ml-[5px]">
                 {ficha.envios.map((envio) => (
                   <Envio key={envio.idEnvio} envio={envio} />
                 ))}

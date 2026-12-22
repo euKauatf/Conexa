@@ -9,7 +9,7 @@ interface CabecalhoDaPaginaProps {
   descricao?: ReactNode
   contagem?: string
   onLimparFiltros?: () => void
-  acao?: { rotulo: string; para: string }
+  acao?: { rotulo: string; para?: string }
 }
 
 export function CabecalhoDaPagina({ titulo, rotulo, descricao, contagem, onLimparFiltros, acao }: CabecalhoDaPaginaProps) {
@@ -38,11 +38,17 @@ export function CabecalhoDaPagina({ titulo, rotulo, descricao, contagem, onLimpa
         {descricao && <div className="mt-1 max-w-2xl text-sm text-texto-suave">{descricao}</div>}
       </div>
 
-      {acao && (
+      {acao?.para && (
         <Link to={acao.para} className={classeBotaoPrincipal}>
           <Plus size={16} aria-hidden="true" />
           {acao.rotulo}
         </Link>
+      )}
+      {acao && !acao.para && (
+        <button type="button" className={classeBotaoPrincipal}>
+          <Plus size={16} aria-hidden="true" />
+          {acao.rotulo}
+        </button>
       )}
     </header>
   )

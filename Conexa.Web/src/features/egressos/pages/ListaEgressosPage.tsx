@@ -6,6 +6,7 @@ import { Paginacao } from '@/shared/components/Paginacao'
 import { LinhaDaLista, ListaVazia, TabelaDaLista } from '@/shared/components/TabelaDaLista'
 import { ContatoBadge } from '../components/ContatoBadge'
 import { FichaEgressoPainel } from '../components/FichaEgressoPainel'
+import { MaisFiltros } from '../components/MaisFiltros'
 import { SituacaoBadge } from '../components/SituacaoBadge'
 import { rotuloContato } from '../contato'
 import { useEgressos } from '../hooks/useEgressos'
@@ -66,21 +67,27 @@ export function ListaEgressosPage() {
         contagem={contagem}
         onLimparFiltros={temFiltro ? limparFiltros : undefined}
         descricao="Ex-alunos vindos do sistema acadêmico. Clique num nome para abrir a ficha."
+        acao={{ rotulo: 'Novo disparo' }}
       />
 
       <BarraDeFiltros
         faixa={
-          <ChipsDeFiltro
-            rotulo="Situação"
-            rotuloTodos="Todas"
-            opcoes={Object.values(Situacao).map((valor) => ({
-              valor,
-              rotulo: rotuloSituacao[valor],
-              contagem: resumo.data?.porSituacao[valor],
-            }))}
-            selecionados={filtro.situacoes}
-            onChange={(situacoes) => filtrar('situacoes', situacoes)}
-          />
+          <div className="flex flex-wrap items-center justify-between gap-2">
+            <ChipsDeFiltro
+              rotulo="Situação"
+              rotuloTodos="Todas"
+              opcoes={Object.values(Situacao).map((valor) => ({
+                valor,
+                rotulo: rotuloSituacao[valor],
+                contagem: resumo.data?.porSituacao[valor],
+              }))}
+              selecionados={filtro.situacoes}
+              onChange={(situacoes) => filtrar('situacoes', situacoes)}
+            />
+            <div className="ml-auto w-44">
+              <MaisFiltros filtro={filtro} disparos={opcoes.data?.disparos ?? []} onFiltrar={filtrar} />
+            </div>
+          </div>
         }
       >
         <CampoDeBusca
@@ -155,7 +162,7 @@ export function ListaEgressosPage() {
       >
         {data?.itens.map((egresso) => (
           <LinhaDaLista key={egresso.idPessoa} selecionada={egresso.idPessoa === idAberto}>
-            <td className="px-4 py-2">
+            <td className="px-4 py-2.5">
               <button type="button" onClick={() => abrirFicha(egresso.idPessoa)} className="group flex cursor-pointer items-center gap-3 text-left">
                 <span className="grid size-8 shrink-0 place-items-center rounded-full bg-aero-100 text-mini font-semibold text-aero-700">
                   {iniciais(egresso.nome)}
@@ -168,12 +175,12 @@ export function ListaEgressosPage() {
                 </span>
               </button>
             </td>
-            <td className="px-4 py-2 align-middle text-texto">{egresso.curso}</td>
-            <td className="px-4 py-2 align-middle text-texto-suave tabular-nums">{egresso.periodoLetivo}</td>
-            <td className="px-4 py-2 align-middle">
+            <td className="px-4 py-2.5 align-middle text-texto">{egresso.curso}</td>
+            <td className="px-4 py-2.5 align-middle text-texto-suave tabular-nums">{egresso.periodoLetivo}</td>
+            <td className="px-4 py-2.5 align-middle">
               <SituacaoBadge situacao={egresso.situacao} />
             </td>
-            <td className="px-4 py-2 align-middle">
+            <td className="px-4 py-2.5 align-middle">
               <ContatoBadge contato={egresso.contato} />
             </td>
           </LinhaDaLista>
