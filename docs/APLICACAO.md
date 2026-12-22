@@ -217,7 +217,7 @@ Em `shared/components/`. Procure aqui antes de criar outro.
 | Componente | Para quê |
 |---|---|
 | `CabecalhoDaPagina` | Título, contagem, "Limpar filtros" e botão de criar |
-| `BarraDeFiltros` | Busca, listas de escolha, filtro suspenso e filtros rápidos com contagem |
+| `BarraDeFiltros` | Busca, listas de escolha, filtro por data, filtro suspenso e filtros rápidos com contagem |
 | `TabelaDaLista` | Moldura da tabela, carregamento, lista vazia e destaque da linha nova |
 | `LogoConexa` | Ícone da marca, no menu e na página do egresso. O mesmo desenho está em `public/favicon.svg` |
 | `FichaIndice` | Cartão com número, usado em Resultados |
@@ -274,6 +274,14 @@ features/egressos/
 
 E-mail e telefone só vêm em `obterFicha`. A lista não os recebe, e deve continuar assim.
 
+### Colunas da lista
+
+Egresso, curso, escolaridade, período letivo, situação, contato, respostas e último envio.
+
+- **Respostas:** formulários respondidos do total recebido, como "1 de 2". É só a quantidade, nunca o conteúdo.
+- **Último envio:** data do envio mais recente que chegou à pessoa.
+- As duas ignoram envios na fila ou que falharam e mostram "—" quando nada chegou.
+
 ### Filtros
 
 Todos se somam (E lógico). Qualquer mudança volta para a página 1.
@@ -286,8 +294,9 @@ Filtro e página são lembrados ao ir para outra seção e voltar. Ficam só na 
 | `idCurso` | Um curso |
 | `idEtiqueta` | Quem se encaixa nas regras da etiqueta |
 | `contato` | Um dos três status abaixo |
-| `idDisparo` | Quem está num disparo. Com ele, o filtro e a coluna de contato consideram **só esse disparo** |
+| `idDisparo` | Quem está num disparo. Com ele, o filtro de contato e as colunas de contato, respostas e último envio consideram **só esse disparo** |
 | `unidade`, `turno`, `escolaridade` | Dados do curso. Ficam em "Mais filtros", junto com o disparo ([MaisFiltros.tsx](../Conexa.Web/src/features/egressos/components/MaisFiltros.tsx)) |
+| `ultimoEnvio` | Intervalo de datas do último envio, com início e fim inclusivos. Quem nunca recebeu fica de fora |
 | `periodoDe`, `periodoAte` | Intervalo inclusivo. Compara texto, então depende do formato `AAAA.S` |
 | `situacoes` | Uma ou mais; vazio significa todas |
 
@@ -330,7 +339,7 @@ O link de resposta aparece quando o envio **não foi respondido e o prazo não v
 ### Quem depende de Egressos
 
 - **Etiquetas** conta pessoas com a mesma regra de público.
-- **Responder** invalida `['egressos']` ao enviar e usa o `codigo` mostrado na ficha.
+- **Responder** invalida `['egressos']` e `['formularios']` ao enviar e usa o `codigo` mostrado na ficha.
 - **Resultados** usa os mesmos envios, mas **nunca** deve apontar para uma pessoa. Não crie ligação entre a ficha e as respostas dadas.
 - A ficha importa `EtiquetaVisual` da seção Etiquetas.
 
@@ -346,6 +355,8 @@ Banco de perguntas reutilizáveis. Serviço: [PerguntasService.ts](../Conexa.Web
 - Ao digitar, a tela mostra perguntas parecidas para evitar duplicatas.
 - **Editar uma pergunta já disparada cria outra.** A antiga é desativada e fica nos formulários disparados com as respostas dela; a nova entra nos formulários ainda não disparados. Mudar só etiquetas não cria outra.
 - Desativar tira do banco sem apagar. Excluir só é possível se ela não está em nenhum formulário.
+- **Filtros:** texto, etiquetas, uso, ativas ou desativadas e tipo. Em "Mais filtros" ([MaisFiltros.tsx](../Conexa.Web/src/features/perguntas/components/MaisFiltros.tsx)): formulário, envio aos egressos, resposta obrigatória, último envio e data de criação. Todos se somam.
+- **Último envio**, na lista, é a data do disparo mais recente de um formulário que contém a pergunta. "—" significa que ela nunca foi enviada, então editar não cria outra.
 
 ### Formulários
 
@@ -358,6 +369,8 @@ Conjunto ordenado de perguntas. Serviço: [FormulariosService.ts](../Conexa.Web/
 - O tempo estimado soma segundos por tipo de pergunta ([regras.ts](../Conexa.Web/src/features/formularios/regras.ts)).
 - **Depois de disparado:** perguntas e ordem travam, e não volta para rascunho. Título, abertura e etiquetas continuam editáveis.
 - Só exclui se nunca foi disparado; caso contrário, arquiva.
+- **Mais filtros:** pergunta contida, quantidade de perguntas, último disparo e data de criação.
+- **Respostas**, na lista, é o total respondido sobre o entregue, somando os disparos. É a mesma conta de Resultados.
 
 ### Etiquetas
 
@@ -370,6 +383,7 @@ Tema e público. Serviço: [EtiquetasService.ts](../Conexa.Web/src/features/etiq
 - Se duas pessoas editarem a mesma etiqueta ao mesmo tempo, ainda vale o último salvamento. Impedir isso depende de um controle de versão no back.
 - A contagem de perguntas considera só as ativas; o formulário mostra as desativadas à parte ("2 vinculadas + 1 desativada").
 - O título é salvo sem espaços sobrando, e a comparação de repetidos ignora acento, maiúscula e espaço duplo.
+- **Mais filtros:** situação e período letivo do público, último disparo e data de criação. Etiqueta sem período definido vale para todos, então passa em qualquer período.
 - A diferença prática entre Genérica e Específica ainda não foi decidida.
 
 ### Disparos
@@ -397,7 +411,8 @@ Envio de um formulário a um público, com prazo. Serviço: [DisparosService.ts]
 
 Leitura anônima por formulário. Serviço: [ResultadosService.ts](../Conexa.Web/src/features/resultados/services/ResultadosService.ts).
 
-- Filtra por disparo e por curso.
+- **Na lista:** busca, status, prazo, taxa de resposta e último disparo. Os cartões do topo somam só o que está filtrado. Esses filtros escolhem formulários inteiros e nunca recortam pessoas; não acrescente curso ou situação ali sem passar pela regra de anonimato.
+- **Dentro de um formulário:** filtra por disparo e por curso.
 - **Mínimo de 5 pessoas** (`MINIMO_PESSOAS_VISIVEIS`), contando pessoas e não respostas. Vale para o recorte inteiro e para cada pergunta.
 - **Recortes que revelariam um grupo pequeno por subtração também ficam ocultos.** A regra está em [anonimato.ts](../Conexa.Web/src/features/resultados/anonimato.ts) e o motivo vem no campo `protecao`. A API precisa aplicar a mesma regra.
 - Exporta dois CSVs: resumo e respostas anônimas em ordem embaralhada. O que está oculto na tela também fica oculto nos arquivos.
@@ -469,7 +484,7 @@ Se for dado pessoal, pergunte antes se o Marketing precisa mesmo dele.
 Ainda **não corrigidos**.
 
 - **O painel não cabe no celular.** Com 375 px de largura e o menu aberto, a folha fica com cerca de 70 px. O uso previsto é no computador; a página de resposta tem layout próprio.
-- **Em janelas de 1024 px, as tabelas de Perguntas, Formulários e Etiquetas ainda rolam para o lado**, até cerca de 120 px, para mostrar as ações.
+- **Em janelas de 1024 px, as cinco tabelas rolam para o lado**, até cerca de 150 px, para mostrar as últimas colunas.
 - **Falta a lista de disparos.** Dá para criar, mas ainda não para acompanhar um disparo depois de feito.
 - **PRODUCT.md ainda descreve a regra antiga** das perguntas já disparadas ("duplicar ou arquivar"). O código agora cria uma pergunta nova.
 - **DESIGN.md é citado no PRODUCT.md, mas não existe.** Até lá, vale a seção 4.
