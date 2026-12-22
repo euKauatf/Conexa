@@ -11,8 +11,8 @@ interface EtiquetaVisualProps {
 export function EtiquetaVisual({ titulo, cor, subtitulo, grande }: EtiquetaVisualProps) {
   return (
     <span
-      style={{ '--cor-etiqueta': `var(--color-div-${cor})` } as CSSProperties}
-      className={`relative inline-flex max-w-full items-center rounded-r-md bg-(--cor-etiqueta) text-estojo-escuro [background-image:var(--textura-papel)] [clip-path:polygon(1rem_0,100%_0,100%_100%,1rem_100%,0_50%)] ${
+      style={{ '--cor-etiqueta': grande ? `var(--color-div-${cor})` : `color-mix(in oklab, var(--color-div-${cor}) 55%, var(--color-ficha))` } as CSSProperties}
+      className={`relative inline-flex max-w-full items-center rounded-r-md bg-(--cor-etiqueta) text-tinta [background-image:var(--textura-papel)] [clip-path:polygon(1rem_0,100%_0,100%_100%,1rem_100%,0_50%)] ${
         grande ? 'min-h-16 py-3 pr-6 pl-9' : 'py-1 pr-3 pl-6 text-xs'
       }`}
     >
@@ -25,7 +25,7 @@ export function EtiquetaVisual({ titulo, cor, subtitulo, grande }: EtiquetaVisua
       <span className="min-w-0">
         <span className={`block truncate font-semibold ${grande ? 'text-lg leading-tight' : ''}`}>{titulo}</span>
         {subtitulo && (
-          <span className="mt-0.5 block truncate font-mono text-[0.65rem] tracking-[0.1em] uppercase opacity-70">{subtitulo}</span>
+          <span className="mt-0.5 block truncate text-xs">{subtitulo}</span>
         )}
       </span>
     </span>

@@ -1,5 +1,6 @@
 import { useNavigate, useParams } from 'react-router'
 import { AvisoDeEdicao } from '@/shared/components/AvisoDeEdicao'
+import { FalhaAoCarregar } from '@/shared/components/FalhaAoCarregar'
 import { CabecalhoDaEdicao, EdicaoCarregando, EdicaoNaoEncontrada } from '@/shared/components/EstadoDaEdicao'
 import { plural } from '@/shared/utils/texto'
 import { FormularioDeEtiqueta } from '../components/FormularioDeEtiqueta'
@@ -16,6 +17,9 @@ export function EditarEtiquetaPage() {
 
   if (!Number.isInteger(id) || etiqueta.data === null) {
     return <EdicaoNaoEncontrada mensagem="Essa etiqueta não existe." voltarPara={LISTA} />
+  }
+  if (etiqueta.isLoadingError) {
+    return <FalhaAoCarregar mensagem="Não foi possível carregar a etiqueta." onTentarDeNovo={() => etiqueta.refetch()} />
   }
   if (!etiqueta.data) return <EdicaoCarregando />
 

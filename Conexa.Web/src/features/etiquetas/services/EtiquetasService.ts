@@ -4,7 +4,7 @@ import type { EtiquetaEdicao, EtiquetaResumo, FiltroEtiquetas, NovaEtiqueta, Opc
 
 export interface EtiquetasService {
   listar(filtro: FiltroEtiquetas, pagina: PaginaRequest): Promise<PaginaResultado<EtiquetaResumo>>
-  obterResumo(): Promise<ResumoEtiquetas>
+  obterResumo(filtro: FiltroEtiquetas): Promise<ResumoEtiquetas>
   obterOpcoes(): Promise<OpcoesEtiqueta>
   criar(dados: NovaEtiqueta): Promise<Etiqueta>
   obter(idEtiqueta: number): Promise<EtiquetaEdicao | null>

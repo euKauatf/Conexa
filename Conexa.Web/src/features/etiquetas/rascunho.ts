@@ -12,6 +12,14 @@ export const RASCUNHO_ETIQUETA_VAZIO: RascunhoEtiqueta = {
   situacoes: [],
 }
 
+function assinatura(rascunho: RascunhoEtiqueta): string {
+  return JSON.stringify(rascunho, (_, valor) => (Array.isArray(valor) ? [...valor].sort() : valor))
+}
+
+export function rascunhoMudou(atual: RascunhoEtiqueta, inicial: RascunhoEtiqueta): boolean {
+  return assinatura(atual) !== assinatura(inicial)
+}
+
 export function rascunhoDaEtiqueta(etiqueta: Etiqueta): RascunhoEtiqueta {
   return {
     titulo: etiqueta.titulo,

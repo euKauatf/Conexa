@@ -15,6 +15,7 @@ import type {
   OpcoesEtiqueta,
   ResumoEtiquetas,
 } from '../types'
+import { limparTitulo } from '../validacao'
 import type { EtiquetasService } from './EtiquetasService'
 
 function contarEgressos(etiqueta: Etiqueta): number {
@@ -25,11 +26,17 @@ function resumir(etiqueta: Etiqueta): EtiquetaResumo {
   return {
     ...etiqueta,
     nomesCursos: cursos.filter((c) => etiqueta.idsCursos.includes(c.idCurso)).map((c) => c.nome),
-    usosEmPerguntas: etiqueta.idsPerguntas.length,
+    usosEmPerguntas: perguntas.filter((p) => p.ativa && etiqueta.idsPerguntas.includes(p.idPergunta)).length,
     usosEmFormularios: etiqueta.idsFormularios.length,
     usosEmDisparos: disparoEtiquetas.filter((d) => d.idEtiqueta === etiqueta.idEtiqueta).length,
     quantidadeEgressos: contarEgressos(etiqueta),
   }
+}
+
+function recusarTituloRepetido(titulo: string, idIgnorado?: number) {
+  const procurado = normalizar(limparTitulo(titulo))
+  const repetido = etiquetas.some((e) => e.idEtiqueta !== idIgnorado && normalizar(limparTitulo(e.titulo)) === procurado)
+  if (repetido) throw new ErroDeCampo('titulo', 'Já existe uma etiqueta com esse título.')
 }
 
 function passaNoUso(quantidade: number, filtro: FiltroUso): boolean {
@@ -53,34 +60,37 @@ function passaNaFaixa(quantidade: number, faixa: FaixaEgressos): boolean {
   }
 }
 
+function filtrar(filtro: FiltroEtiquetas): EtiquetaResumo[] {
+  const termo = normalizar(filtro.busca)
+
+  return etiquetas
+    .map(resumir)
+    .filter((e) => !termo || normalizar(`${e.titulo} ${e.descricao ?? ''}`).includes(termo))
+    .filter((e) => filtro.tipo === undefined || e.tipo === filtro.tipo)
+    .filter((e) => filtro.idCurso === undefined || e.idsCursos.length === 0 || e.idsCursos.includes(filtro.idCurso))
+    .filter((e) => passaNoUso(e.usosEmPerguntas, filtro.perguntas))
+    .filter((e) => passaNoUso(e.usosEmFormularios, filtro.formularios))
+    .filter((e) => passaNoUso(e.usosEmDisparos, filtro.disparos))
+    .filter((e) => passaNaFaixa(e.quantidadeEgressos, filtro.egressos))
+    .sort((a, b) => b.dataCriacao.localeCompare(a.dataCriacao))
+}
+
 export class EtiquetasMockService implements EtiquetasService {
   async listar(filtro: FiltroEtiquetas, pagina: PaginaRequest): Promise<PaginaResultado<EtiquetaResumo>> {
     await simularAtraso()
-    const termo = normalizar(filtro.busca)
-
-    const filtradas = etiquetas
-      .map(resumir)
-      .filter((e) => !termo || normalizar(`${e.titulo} ${e.descricao ?? ''}`).includes(termo))
-      .filter((e) => filtro.tipo === undefined || e.tipo === filtro.tipo)
-      .filter((e) => filtro.idCurso === undefined || e.idsCursos.length === 0 || e.idsCursos.includes(filtro.idCurso))
-      .filter((e) => passaNoUso(e.usosEmPerguntas, filtro.perguntas))
-      .filter((e) => passaNoUso(e.usosEmFormularios, filtro.formularios))
-      .filter((e) => passaNoUso(e.usosEmDisparos, filtro.disparos))
-      .filter((e) => passaNaFaixa(e.quantidadeEgressos, filtro.egressos))
-      .sort((a, b) => b.dataCriacao.localeCompare(a.dataCriacao))
-
-    return paginar(filtradas, pagina)
+    return paginar(filtrar(filtro), pagina)
   }
 
-  async obterResumo(): Promise<ResumoEtiquetas> {
+  async obterResumo(filtro: FiltroEtiquetas): Promise<ResumoEtiquetas> {
     await simularAtraso()
-    const resumidas = etiquetas.map(resumir)
+    const porTipo = filtrar({ ...filtro, tipo: undefined })
 
     return {
-      total: resumidas.length,
-      genericas: resumidas.filter((e) => e.tipo === TipoEtiqueta.Generica).length,
-      especificas: resumidas.filter((e) => e.tipo === TipoEtiqueta.Especifica).length,
-      semUso: resumidas.filter((e) => e.usosEmPerguntas + e.usosEmFormularios + e.usosEmDisparos === 0).length,
+      total: filtrar(filtro).length,
+      totalGeral: etiquetas.length,
+      genericas: porTipo.filter((e) => e.tipo === TipoEtiqueta.Generica).length,
+      especificas: porTipo.filter((e) => e.tipo === TipoEtiqueta.Especifica).length,
+      semUso: filtrar({ ...filtro, perguntas: 'sem', formularios: 'sem', disparos: 'sem' }).length,
     }
   }
 
@@ -99,8 +109,7 @@ export class EtiquetasMockService implements EtiquetasService {
   async criar(dados: NovaEtiqueta): Promise<Etiqueta> {
     await simularAtraso(600)
 
-    const repetida = etiquetas.some((e) => normalizar(e.titulo) === normalizar(dados.titulo))
-    if (repetida) throw new ErroDeCampo('titulo', 'Já existe uma etiqueta com esse título.')
+    recusarTituloRepetido(dados.titulo)
 
     const nova: Etiqueta = {
       ...dados,
@@ -126,8 +135,7 @@ export class EtiquetasMockService implements EtiquetasService {
     const etiqueta = etiquetas.find((e) => e.idEtiqueta === idEtiqueta)
     if (!etiqueta) throw new ErroDeRegra('Essa etiqueta não existe mais.')
 
-    const repetida = etiquetas.some((e) => e.idEtiqueta !== idEtiqueta && normalizar(e.titulo) === normalizar(dados.titulo))
-    if (repetida) throw new ErroDeCampo('titulo', 'Já existe uma etiqueta com esse título.')
+    recusarTituloRepetido(dados.titulo, idEtiqueta)
 
     Object.assign(etiqueta, { ...dados, descricao: dados.descricao })
     return { ...etiqueta }

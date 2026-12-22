@@ -1,5 +1,7 @@
 import { useState } from 'react'
+import { useLocation } from 'react-router'
 import type { Etiqueta } from '@/domain'
+import { CabecalhoDaPagina } from '@/shared/components/CabecalhoDaPagina'
 import { EtiquetaCriada } from '../components/EtiquetaCriada'
 import { FormularioDeEtiqueta } from '../components/FormularioDeEtiqueta'
 import { useCriarEtiqueta } from '../hooks/useCriarEtiqueta'
@@ -7,19 +9,23 @@ import { useOpcoesEtiqueta } from '../hooks/useOpcoesEtiqueta'
 import { RASCUNHO_ETIQUETA_VAZIO } from '../rascunho'
 
 export function CriarEtiquetaPage() {
+  const { key: visita } = useLocation()
+  const [visitaAtual, setVisitaAtual] = useState(visita)
   const [criada, setCriada] = useState<Etiqueta | null>(null)
   const opcoes = useOpcoesEtiqueta()
   const criar = useCriarEtiqueta()
 
+  if (visita !== visitaAtual) {
+    setVisitaAtual(visita)
+    setCriada(null)
+  }
+
   return (
-    <section className="space-y-6">
-      <header>
-        <span className="rotulo">Nova etiqueta</span>
-        <h1 className="mt-3 text-[1.65rem] font-semibold tracking-tight text-aero-800">Criar etiqueta</h1>
-        <p className="mt-1 max-w-2xl text-sm text-texto-suave">
-          Uma etiqueta guarda um público (cursos, períodos e situações) e o liga aos formulários e perguntas do mesmo tema. Depois ela ajuda a montar os disparos.
-        </p>
-      </header>
+    <section className="space-y-5">
+      <CabecalhoDaPagina
+        titulo="Criar etiqueta"
+        descricao="Uma etiqueta guarda um público (cursos, períodos e situações) e o liga aos formulários e perguntas do mesmo tema. Depois ela ajuda a montar os disparos."
+      />
 
       {criada ? (
         <EtiquetaCriada etiqueta={criada} opcoes={opcoes.data} onCriarOutra={() => setCriada(null)} />

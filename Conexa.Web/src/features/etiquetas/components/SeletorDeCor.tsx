@@ -33,7 +33,7 @@ export function SeletorDeCor({ valor, onChange }: SeletorDeCorProps) {
             title={NOMES[cor]}
             onClick={() => onChange(cor)}
             style={{ '--cor': `var(--color-div-${cor})` } as CSSProperties}
-            className={`grid size-8 cursor-pointer place-items-center rounded-full bg-(--cor) text-estojo-escuro transition-transform hover:scale-110 ${
+            className={`grid size-8 cursor-pointer place-items-center rounded-full bg-(--cor) text-tinta transition-transform hover:scale-110 ${
               ativa ? 'ring-2 ring-aero-800 ring-offset-2 ring-offset-papel' : ''
             }`}
           >
