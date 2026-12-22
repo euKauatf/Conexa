@@ -2,14 +2,18 @@ import { StatusEnvio, TipoPergunta, type EnvioFormulario, type PerguntaDoBanco, 
 import { cursos, disparos, envios, formularioPerguntas, formularios, perguntas, pessoas, respostas, turmas } from '@/mocks/db'
 import { simularAtraso } from '@/mocks/utils'
 import { ErroDeRegra } from '@/shared/utils/erros'
-import {
-  MINIMO_RESPOSTAS_VISIVEIS,
-  type ContagemDeResposta,
-  type FiltroResultado,
-  type ResultadoFormulario,
-  type ResultadoItem,
-  type ResultadoPergunta,
-  type TabelaAnonima,
+import { textoSemFormatacao } from '@/shared/utils/textoRico'
+import { avaliarProtecao, contarPessoas, type Respondente } from '../anonimato'
+import { explicacaoDaProtecao } from '../formatos'
+import type {
+  ContagemDeResposta,
+  FiltroResultado,
+  Participacao,
+  Protecao,
+  ResultadoFormulario,
+  ResultadoItem,
+  ResultadoPergunta,
+  TabelaAnonima,
 } from '../types'
 import type { ResultadosService } from './ResultadosService'
 
@@ -25,6 +29,37 @@ function enviosDoFiltro(idFormulario: number, filtro: FiltroResultado): EnvioFor
       (filtro.idDisparo === undefined || e.idDisparo === filtro.idDisparo) &&
       (filtro.idCurso === undefined || cursoDoEnvio(e) === filtro.idCurso),
   )
+}
+
+function respondidosDe(lista: EnvioFormulario[]): EnvioFormulario[] {
+  return lista.filter((e) => e.status === StatusEnvio.Respondido)
+}
+
+function participacaoDe(lista: EnvioFormulario[]): Participacao {
+  const enviados = lista.filter((e) => e.status !== StatusEnvio.Pendente)
+  const naoEntregues = enviados.filter((e) => e.status === StatusEnvio.Falhou).length
+  const respondidos = respondidosDe(lista)
+  return {
+    enviados: enviados.length,
+    entregues: enviados.length - naoEntregues,
+    naoEntregues,
+    respondidos: respondidos.length,
+    pessoas: contarPessoas(respondidos),
+  }
+}
+
+function respondentesDe(respondidos: EnvioFormulario[]): Respondente[] {
+  return respondidos.map((e) => ({
+    idEnvio: e.idEnvioFormulario,
+    idPessoa: e.idPessoa,
+    idDisparo: e.idDisparo,
+    idCurso: cursoDoEnvio(e) ?? 0,
+  }))
+}
+
+function protecaoDaPergunta(idPergunta: number, respondentes: Respondente[], filtro: FiltroResultado): Protecao {
+  const idsEnvios = new Set(respostas.filter((r) => r.idPergunta === idPergunta).map((r) => r.idEnvioFormulario))
+  return avaliarProtecao(respondentes.filter((r) => idsEnvios.has(r.idEnvio)), filtro)
 }
 
 function perguntasDoFormulario(idFormulario: number): PerguntaDoBanco[] {
@@ -65,9 +100,19 @@ function indiceDaResposta(pergunta: PerguntaDoBanco, resposta: Resposta): number
   }
 }
 
-function resultadoDaPergunta(pergunta: PerguntaDoBanco, dasRespostas: Resposta[]): ResultadoPergunta {
+function resultadoDaPergunta(pergunta: PerguntaDoBanco, dasRespostas: Resposta[], protecao: Protecao): ResultadoPergunta {
   const daPergunta = dasRespostas.filter((r) => r.idPergunta === pergunta.idPergunta)
-  const respondidas = new Set(daPergunta.map((r) => r.idEnvioFormulario)).size
+  const base = {
+    idPergunta: pergunta.idPergunta,
+    texto: pergunta.texto,
+    tipo: pergunta.tipo,
+    obrigatoria: pergunta.obrigatoria,
+    respondidas: new Set(daPergunta.map((r) => r.idEnvioFormulario)).size,
+    escala: pergunta.escala,
+    protecao,
+  }
+  if (protecao !== 'nenhuma') return { ...base, contagens: [], textos: [] }
+
   const contagens: ContagemDeResposta[] = rotulosDaPergunta(pergunta).map((rotulo) => ({ rotulo, quantidade: 0 }))
 
   for (const resposta of daPergunta) {
@@ -82,13 +127,8 @@ function resultadoDaPergunta(pergunta: PerguntaDoBanco, dasRespostas: Resposta[]
   ).map((r) => r.valorTexto!.trim())
 
   return {
-    idPergunta: pergunta.idPergunta,
-    texto: pergunta.texto,
-    tipo: pergunta.tipo,
-    obrigatoria: pergunta.obrigatoria,
-    respondidas,
+    ...base,
     contagens,
-    escala: pergunta.escala,
     media: pergunta.tipo === TipoPergunta.Nota && notas.length ? notas.reduce((a, b) => a + b, 0) / notas.length : undefined,
     textos,
   }
@@ -112,13 +152,15 @@ export class ResultadosMockService implements ResultadosService {
       .map((formulario) => {
         const dele = disparos.filter((d) => d.idFormulario === formulario.idFormulario)
         const seus = envios.filter((e) => e.idFormulario === formulario.idFormulario)
+        const { entregues, respondidos, pessoas } = participacaoDe(seus)
         return {
           idFormulario: formulario.idFormulario,
           titulo: formulario.titulo,
           status: formulario.status,
           quantidadeDisparos: dele.length,
-          entregues: seus.filter((e) => e.status !== StatusEnvio.Falhou).length,
-          respondidos: seus.filter((e) => e.status === StatusEnvio.Respondido).length,
+          entregues,
+          respondidos,
+          pessoas,
           ultimoDisparo: dele.map((d) => d.dataDisparo).sort().at(-1) ?? '',
         }
       })
@@ -133,10 +175,10 @@ export class ResultadosMockService implements ResultadosService {
 
     const todos = envios.filter((e) => e.idFormulario === idFormulario)
     const doFiltro = enviosDoFiltro(idFormulario, filtro)
-    const respondidos = doFiltro.filter((e) => e.status === StatusEnvio.Respondido)
-    const protegido = respondidos.length < MINIMO_RESPOSTAS_VISIVEIS
-    const ids = new Set(respondidos.map((e) => e.idEnvioFormulario))
-    const dasRespostas = protegido ? [] : respostas.filter((r) => ids.has(r.idEnvioFormulario))
+    const respondentes = respondentesDe(respondidosDe(todos))
+    const protecao = avaliarProtecao(respondentes, filtro)
+    const ids = new Set(respondidosDe(doFiltro).map((e) => e.idEnvioFormulario))
+    const dasRespostas = respostas.filter((r) => ids.has(r.idEnvioFormulario))
     const idsCursos = new Set(todos.map(cursoDoEnvio))
 
     return {
@@ -149,27 +191,29 @@ export class ResultadosMockService implements ResultadosService {
           .map(({ idDisparo, nome }) => ({ idDisparo, nome })),
         cursos: cursos.filter((c) => idsCursos.has(c.idCurso)).map(({ idCurso, nome }) => ({ idCurso, nome })),
       },
-      participacao: {
-        enviados: doFiltro.length,
-        entregues: doFiltro.filter((e) => e.status !== StatusEnvio.Falhou).length,
-        naoEntregues: doFiltro.filter((e) => e.status === StatusEnvio.Falhou).length,
-        respondidos: respondidos.length,
-      },
-      protegido,
-      perguntas: protegido ? [] : perguntasDoFormulario(idFormulario).map((p) => resultadoDaPergunta(p, dasRespostas)),
+      participacao: participacaoDe(doFiltro),
+      protecao,
+      perguntas:
+        protecao === 'nenhuma'
+          ? perguntasDoFormulario(idFormulario).map((p) =>
+              resultadoDaPergunta(p, dasRespostas, protecaoDaPergunta(p.idPergunta, respondentes, filtro)),
+            )
+          : [],
     }
   }
 
   async respostasAnonimas(idFormulario: number, filtro: FiltroResultado): Promise<TabelaAnonima> {
     await simularAtraso()
-    const respondidos = enviosDoFiltro(idFormulario, filtro).filter((e) => e.status === StatusEnvio.Respondido)
-    if (respondidos.length < MINIMO_RESPOSTAS_VISIVEIS) {
-      throw new ErroDeRegra(`São precisas pelo menos ${MINIMO_RESPOSTAS_VISIVEIS} respostas para exportar sem identificar ninguém.`)
-    }
+    const respondentes = respondentesDe(respondidosDe(enviosDoFiltro(idFormulario, {})))
+    const protecao = avaliarProtecao(respondentes, filtro)
+    if (protecao !== 'nenhuma') throw new ErroDeRegra(explicacaoDaProtecao[protecao])
 
-    const doFormulario = perguntasDoFormulario(idFormulario)
+    const respondidos = respondidosDe(enviosDoFiltro(idFormulario, filtro))
+    const doFormulario = perguntasDoFormulario(idFormulario).filter(
+      (p) => protecaoDaPergunta(p.idPergunta, respondentes, filtro) === 'nenhuma',
+    )
     return {
-      colunas: doFormulario.map((p) => p.texto.replace(/[*_]/g, '')),
+      colunas: doFormulario.map((p) => textoSemFormatacao(p.texto)),
       linhas: embaralhar(respondidos, (e) => e.idEnvioFormulario).map((envio) => {
         const daPessoa = respostas.filter((r) => r.idEnvioFormulario === envio.idEnvioFormulario)
         return doFormulario.map((p) => valorDaCelula(p, daPessoa))

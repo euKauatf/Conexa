@@ -1,8 +1,8 @@
 import type { CSSProperties } from 'react'
-import { corDaDivisoria } from '@/app/layout/useAbaAtiva'
+import { ShieldCheck } from 'lucide-react'
 import { rotuloTipoPergunta, TipoPergunta } from '@/domain'
 import { TextoRico } from '@/shared/components/TextoRico'
-import { media, percentual, rotuloDaContagem } from '../formatos'
+import { explicacaoDaProtecao, media, percentual, rotuloDaContagem } from '../formatos'
 import type { ResultadoPergunta } from '../types'
 import { BarrasDeContagem } from './BarrasDeContagem'
 import { ComentariosLivres } from './ComentariosLivres'
@@ -10,14 +10,24 @@ import { ComentariosLivres } from './ComentariosLivres'
 interface CartaoDoResultadoProps {
   pergunta: ResultadoPergunta
   numero: number
-  respondentes: number
+  respostas: number
 }
 
-export function CartaoDoResultado({ pergunta, numero, respondentes }: CartaoDoResultadoProps) {
+export function CartaoDoResultado({ pergunta, numero, respostas }: CartaoDoResultadoProps) {
   const textoLivre = pergunta.tipo === TipoPergunta.TextoLivre
 
   function corpo() {
     if (pergunta.respondidas === 0) return <p className="text-sm text-texto-suave">Ninguém respondeu esta pergunta neste recorte.</p>
+    if (pergunta.protecao !== 'nenhuma') {
+      return (
+        <p className="flex items-start gap-2 text-sm text-texto-suave">
+          <ShieldCheck size={16} className="mt-0.5 shrink-0 text-ok" aria-hidden="true" />
+          <span>
+            <strong className="font-medium text-texto">Resultado oculto.</strong> {explicacaoDaProtecao[pergunta.protecao]}
+          </span>
+        </p>
+      )
+    }
     if (textoLivre) return <ComentariosLivres textos={pergunta.textos} />
 
     return (
@@ -36,7 +46,7 @@ export function CartaoDoResultado({ pergunta, numero, respondentes }: CartaoDoRe
           rotulo={(contagem, indice) => rotuloDaContagem(pergunta, contagem.rotulo, indice)}
         />
         {pergunta.tipo === TipoPergunta.MultiplaEscolha && (
-          <p className="text-xs text-texto-suave">Cada pessoa pode marcar mais de uma opção, então os percentuais somam mais de 100%.</p>
+          <p className="text-xs text-texto-suave">Cada pessoa pode marcar mais de uma opção, então a soma pode passar de 100%.</p>
         )}
       </div>
     )
@@ -44,13 +54,12 @@ export function CartaoDoResultado({ pergunta, numero, respondentes }: CartaoDoRe
 
   return (
     <section
-      className={`entrar papel relative overflow-hidden rounded-xl border border-borda shadow-cartao ${textoLivre ? 'xl:col-span-2' : ''}`}
-      style={{ '--ordem': numero, '--cor-secao': corDaDivisoria(numero - 1) } as CSSProperties}
+      className={`entrar rounded-lg border border-borda bg-ficha shadow-cartao ${textoLivre ? 'xl:col-span-2' : ''}`}
+      style={{ '--ordem': numero } as CSSProperties}
       aria-labelledby={`resultado-${pergunta.idPergunta}`}
     >
-      <span className="absolute inset-y-0 left-0 w-1.5 bg-(--cor-secao)" aria-hidden="true" />
-      <header className="flex items-start gap-3 border-b border-dashed border-borda-forte px-6 pt-5 pb-4">
-        <span className="grid size-7 shrink-0 place-items-center rounded-md bg-(--cor-secao) font-mono text-xs font-semibold text-estojo-escuro">
+      <header className="flex items-start gap-3 border-b border-borda px-6 pt-5 pb-4">
+        <span className="grid size-7 shrink-0 place-items-center rounded-md bg-(--secao-media) text-sm font-semibold text-tinta">
           {numero}
         </span>
         <div className="min-w-0">
@@ -58,8 +67,8 @@ export function CartaoDoResultado({ pergunta, numero, respondentes }: CartaoDoRe
             <TextoRico texto={pergunta.texto} />
           </h2>
           <p className="mt-1 text-xs text-texto-suave">
-            {rotuloTipoPergunta[pergunta.tipo]} · {pergunta.respondidas} de {respondentes} responderam
-            {!pergunta.obrigatoria && ` (${percentual(pergunta.respondidas, respondentes)})`}
+            {rotuloTipoPergunta[pergunta.tipo]} · respondida em {pergunta.respondidas} de {respostas} envios
+            {!pergunta.obrigatoria && ` (${percentual(pergunta.respondidas, respostas)})`}
           </p>
         </div>
       </header>

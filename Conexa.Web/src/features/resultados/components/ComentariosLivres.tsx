@@ -11,7 +11,7 @@ export function ComentariosLivres({ textos }: { textos: string[] }) {
     <div>
       <ul className="space-y-2">
         {lista.map((texto, indice) => (
-          <li key={indice} className="ficha-pautada flex gap-2.5 rounded-md border border-borda px-3.5 py-2.5 text-sm leading-relaxed text-texto shadow-cartao">
+          <li key={indice} className="bg-ficha flex gap-2.5 rounded-md border border-borda px-3.5 py-2.5 text-sm leading-relaxed text-texto shadow-cartao">
             <Quote size={14} className="mt-1 shrink-0 text-pasta-500" aria-hidden="true" />
             <p className="break-words whitespace-pre-line">{texto}</p>
           </li>

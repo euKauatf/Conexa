@@ -4,7 +4,7 @@ import type { FiltroResultado } from '../types'
 
 export function useListaDeResultados() {
   const { resultados } = useServices()
-  return useQuery({ queryKey: ['resultados'], queryFn: () => resultados.listar() })
+  return useQuery({ queryKey: ['resultados'], queryFn: () => resultados.listar(), staleTime: 0 })
 }
 
 export function useResultadoFormulario(idFormulario: number, filtro: FiltroResultado) {
@@ -13,6 +13,7 @@ export function useResultadoFormulario(idFormulario: number, filtro: FiltroResul
     queryKey: ['resultados', idFormulario, filtro],
     queryFn: () => resultados.obter(idFormulario, filtro),
     placeholderData: keepPreviousData,
+    staleTime: 0,
   })
 }
 
