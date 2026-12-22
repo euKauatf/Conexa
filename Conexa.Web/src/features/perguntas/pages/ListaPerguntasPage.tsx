@@ -14,6 +14,7 @@ import { LinhaDaLista, ListaVazia, SeloDeDestaque, TabelaDaLista } from '@/share
 import { TextoRico } from '@/shared/components/TextoRico'
 import { useDestaque } from '@/shared/hooks/useDestaque'
 import { textoSemFormatacao } from '@/shared/utils/textoRico'
+import { MaisFiltros } from '../components/MaisFiltros'
 import { TipoPerguntaBadge } from '../components/TipoPerguntaBadge'
 import { useExcluirPergunta, useMudarAtivacaoPergunta, usePergunta } from '../hooks/useEdicaoPergunta'
 import { useOpcoesPergunta } from '../hooks/useOpcoesPergunta'
@@ -33,11 +34,14 @@ const OPCOES_SITUACAO: { valor: SituacaoPergunta; rotulo: string }[] = [
 const COLUNAS = [
   { titulo: 'Pergunta' },
   { titulo: 'Tipo' },
-  { titulo: 'Obrigatória', centralizada: true },
   { titulo: 'Etiquetas' },
   { titulo: 'Formulários', centralizada: true },
+  { titulo: 'Último envio' },
+  { titulo: 'Criada em' },
   { titulo: 'Ações', oculta: true },
 ]
+
+const formatoData = new Intl.DateTimeFormat('pt-BR', { day: '2-digit', month: '2-digit', year: '2-digit' })
 
 function opcoesDeUso(semUso?: number): { valor: FaixaUsos; rotulo: string }[] {
   return [
@@ -174,6 +178,7 @@ export function ListaPerguntasPage() {
         </FiltroSuspenso>
         <FiltroDeEscolha rotulo="Uso em formulários" valor={filtro.usos} onChange={(usos) => filtrar('usos', usos)} opcoes={opcoesDeUso(resumo.data?.semUso)} />
         <FiltroDeEscolha rotulo="Mostrar" valor={filtro.situacao} onChange={(situacao) => filtrar('situacao', situacao)} opcoes={OPCOES_SITUACAO} />
+        <MaisFiltros filtro={filtro} formularios={opcoes.data?.formularios ?? []} onFiltrar={filtrar} />
       </BarraDeFiltros>
 
       {isError && <FalhaAoCarregar mensagem="Não foi possível carregar as perguntas." onTentarDeNovo={() => refetch()} />}
@@ -190,6 +195,7 @@ export function ListaPerguntasPage() {
         rotulo="Perguntas"
         colunas={COLUNAS}
         carregando={isPending}
+        compacta
         vazio={
           data?.itens.length === 0 && (
             <ListaVazia
@@ -205,7 +211,7 @@ export function ListaPerguntasPage() {
           const nova = pergunta.idPergunta === destaque?.idDestaque
           return (
             <LinhaDaLista key={pergunta.idPergunta} destacada={nova}>
-              <td className="w-[36%] min-w-64 px-4 py-2.5">
+              <td className="w-[32%] min-w-64 py-2.5 pr-2.5 pl-4">
                 <p className="leading-snug text-texto">
                   <TextoRico texto={pergunta.texto} />
                   {nova && <SeloDeDestaque>{destaque?.rotulo}</SeloDeDestaque>}
@@ -219,30 +225,24 @@ export function ListaPerguntasPage() {
                   </p>
                 )}
               </td>
-              <td className="px-4 py-2.5">
+              <td className="px-2.5 py-2.5">
                 <TipoPerguntaBadge tipo={pergunta.tipo} />
+                <p className="mt-0.5 text-xs text-texto-suave">{pergunta.obrigatoria ? 'Obrigatória' : 'Opcional'}</p>
               </td>
-              <td className="px-4 py-2.5 text-center">
-                {pergunta.obrigatoria ? (
-                  <span className="text-texto">Sim</span>
-                ) : (
-                  <span className="text-texto-suave" aria-label="não">
-                    —
-                  </span>
-                )}
-              </td>
-              <td className="max-w-64 px-4 py-2.5">
+              <td className="px-2.5 py-2.5">
                 {pergunta.etiquetas.length ? (
-                  <div className="flex flex-wrap gap-1.5">
+                  <div className="flex max-w-36 flex-wrap gap-1.5 min-[1440px]:max-w-56">
                     {pergunta.etiquetas.map((e) => (
-                      <EtiquetaVisual key={e.idEtiqueta} titulo={e.titulo} cor={e.cor} />
+                      <span key={e.idEtiqueta} title={e.titulo} className="inline-flex max-w-full">
+                        <EtiquetaVisual titulo={e.titulo} cor={e.cor} />
+                      </span>
                     ))}
                   </div>
                 ) : (
                   <span className="text-xs text-texto-suave">Sem etiqueta</span>
                 )}
               </td>
-              <td className="px-4 py-2.5 text-center tabular-nums">
+              <td className="px-2 py-2.5 text-center tabular-nums">
                 {pergunta.usosEmFormularios ? (
                   <span className="font-medium text-texto">{pergunta.usosEmFormularios}</span>
                 ) : (
@@ -251,6 +251,16 @@ export function ListaPerguntasPage() {
                   </span>
                 )}
               </td>
+              <td className="px-2.5 py-2.5 whitespace-nowrap text-texto tabular-nums">
+                {pergunta.dataUltimoEnvio ? (
+                  formatoData.format(new Date(pergunta.dataUltimoEnvio))
+                ) : (
+                  <span className="text-texto-suave" aria-label="nunca enviada">
+                    —
+                  </span>
+                )}
+              </td>
+              <td className="px-2.5 py-2.5 whitespace-nowrap text-texto-suave tabular-nums">{formatoData.format(new Date(pergunta.dataCriacao))}</td>
               <td className="w-px px-2 py-2">
                 <AcoesDaLinha
                   nome={textoSemFormatacao(pergunta.texto)}

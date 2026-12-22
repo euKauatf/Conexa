@@ -2,6 +2,7 @@ import { cursos, disparos, etiquetas, formularioPerguntas, formularios, pergunta
 import { paginar, removerOnde, simularAtraso, substituirIds } from '@/mocks/utils'
 import { TipoPergunta, type Etiqueta, type PerguntaDoBanco } from '@/domain'
 import type { PaginaRequest, PaginaResultado } from '@/shared/types/paginacao'
+import { dentroDoIntervalo } from '@/shared/utils/datas'
 import { ErroDeCampo, ErroDeRegra } from '@/shared/utils/erros'
 import { normalizar } from '@/shared/utils/texto'
 import { textoSemFormatacao } from '@/shared/utils/textoRico'
@@ -30,11 +31,25 @@ function paraOpcao(etiqueta: Etiqueta): EtiquetaOpcao {
   }
 }
 
+function ultimoEnvioDa(idPergunta: number): string | undefined {
+  const idsFormularios = formularioPerguntas.filter((f) => f.idPergunta === idPergunta).map((f) => f.idFormulario)
+  return disparos
+    .filter((d) => idsFormularios.includes(d.idFormulario))
+    .map((d) => d.dataDisparo)
+    .sort()
+    .at(-1)
+}
+
+function estaNoFormulario(idPergunta: number, idFormulario: number): boolean {
+  return formularioPerguntas.some((f) => f.idPergunta === idPergunta && f.idFormulario === idFormulario)
+}
+
 function montarItem(pergunta: PerguntaDoBanco): PerguntaItem {
   return {
     ...pergunta,
     etiquetas: etiquetas.filter((e) => e.idsPerguntas.includes(pergunta.idPergunta)).map(paraOpcao),
     usosEmFormularios: formularioPerguntas.filter((f) => f.idPergunta === pergunta.idPergunta).length,
+    dataUltimoEnvio: ultimoEnvioDa(pergunta.idPergunta),
   }
 }
 
@@ -105,6 +120,11 @@ function filtrar(filtro: FiltroPerguntas): PerguntaItem[] {
     .filter((p) => filtro.tipos.length === 0 || filtro.tipos.includes(p.tipo))
     .filter((p) => filtro.idsEtiquetas.length === 0 || p.etiquetas.some((e) => filtro.idsEtiquetas.includes(e.idEtiqueta)))
     .filter((p) => passaNaFaixa(p.usosEmFormularios, filtro.usos))
+    .filter((p) => filtro.idFormulario === undefined || estaNoFormulario(p.idPergunta, filtro.idFormulario))
+    .filter((p) => !filtro.envio || Boolean(p.dataUltimoEnvio) === (filtro.envio === 'enviada'))
+    .filter((p) => filtro.obrigatoria === undefined || p.obrigatoria === filtro.obrigatoria)
+    .filter((p) => dentroDoIntervalo(p.dataUltimoEnvio, filtro.ultimoEnvio))
+    .filter((p) => dentroDoIntervalo(p.dataCriacao, filtro.criacao))
 }
 
 export class PerguntasMockService implements PerguntasService {
@@ -136,6 +156,9 @@ export class PerguntasMockService implements PerguntasService {
     return {
       etiquetas: etiquetas.map(paraOpcao),
       perguntas: perguntas.filter((p) => p.ativa).map(({ idPergunta, texto, tipo }) => ({ idPergunta, texto, tipo })),
+      formularios: formularios
+        .map(({ idFormulario, titulo }) => ({ idFormulario, titulo }))
+        .sort((a, b) => a.titulo.localeCompare(b.titulo)),
     }
   }
 
