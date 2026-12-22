@@ -1,4 +1,5 @@
 import type { CorEtiqueta, Etiqueta, FormularioResumo, PerguntaResumo, Situacao, TipoEtiqueta } from '@/domain'
+import type { IntervaloDeDatas } from '@/shared/utils/datas'
 
 export type NovaEtiqueta = Omit<Etiqueta, 'idEtiqueta' | 'dataCriacao'>
 
@@ -52,6 +53,10 @@ export interface FiltroEtiquetas {
   formularios: FiltroUso
   disparos: FiltroUso
   egressos: FaixaEgressos
+  situacao?: Situacao
+  periodoLetivo?: string
+  ultimoDisparo?: IntervaloDeDatas
+  criacao?: IntervaloDeDatas
 }
 
 export interface EtiquetaResumo extends Etiqueta {
@@ -60,6 +65,7 @@ export interface EtiquetaResumo extends Etiqueta {
   usosEmFormularios: number
   usosEmDisparos: number
   quantidadeEgressos: number
+  ultimoDisparo?: string
 }
 
 export interface ResumoEtiquetas {

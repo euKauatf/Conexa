@@ -1,8 +1,9 @@
-import { cursos, disparoEtiquetas, etiquetas, formularios, perguntas, pessoas, turmas } from '@/mocks/db'
+import { cursos, disparoEtiquetas, disparos, etiquetas, formularios, perguntas, pessoas, turmas } from '@/mocks/db'
 import { pessoaNaEtiqueta } from '@/mocks/regras'
 import { paginar, removerOnde, simularAtraso } from '@/mocks/utils'
 import { TipoEtiqueta, type Etiqueta } from '@/domain'
 import type { PaginaRequest, PaginaResultado } from '@/shared/types/paginacao'
+import { dentroDoIntervalo } from '@/shared/utils/datas'
 import { ErroDeCampo, ErroDeRegra } from '@/shared/utils/erros'
 import { normalizar } from '@/shared/utils/texto'
 import type {
@@ -22,6 +23,15 @@ function contarEgressos(etiqueta: Etiqueta): number {
   return pessoas.filter((pessoa) => pessoaNaEtiqueta(pessoa, turmas.find((t) => t.idTurma === pessoa.idTurma), etiqueta)).length
 }
 
+function ultimoDisparoDa(idEtiqueta: number): string | undefined {
+  const idsDisparos = disparoEtiquetas.filter((d) => d.idEtiqueta === idEtiqueta).map((d) => d.idDisparo)
+  return disparos
+    .filter((d) => idsDisparos.includes(d.idDisparo))
+    .map((d) => d.dataDisparo)
+    .sort()
+    .at(-1)
+}
+
 function resumir(etiqueta: Etiqueta): EtiquetaResumo {
   return {
     ...etiqueta,
@@ -30,6 +40,7 @@ function resumir(etiqueta: Etiqueta): EtiquetaResumo {
     usosEmFormularios: etiqueta.idsFormularios.length,
     usosEmDisparos: disparoEtiquetas.filter((d) => d.idEtiqueta === etiqueta.idEtiqueta).length,
     quantidadeEgressos: contarEgressos(etiqueta),
+    ultimoDisparo: ultimoDisparoDa(etiqueta.idEtiqueta),
   }
 }
 
@@ -72,6 +83,10 @@ function filtrar(filtro: FiltroEtiquetas): EtiquetaResumo[] {
     .filter((e) => passaNoUso(e.usosEmFormularios, filtro.formularios))
     .filter((e) => passaNoUso(e.usosEmDisparos, filtro.disparos))
     .filter((e) => passaNaFaixa(e.quantidadeEgressos, filtro.egressos))
+    .filter((e) => filtro.situacao === undefined || e.situacoes.includes(filtro.situacao))
+    .filter((e) => !filtro.periodoLetivo || e.periodosLetivos.length === 0 || e.periodosLetivos.includes(filtro.periodoLetivo))
+    .filter((e) => dentroDoIntervalo(e.ultimoDisparo, filtro.ultimoDisparo))
+    .filter((e) => dentroDoIntervalo(e.dataCriacao, filtro.criacao))
     .sort((a, b) => b.dataCriacao.localeCompare(a.dataCriacao))
 }
 
