@@ -1,5 +1,5 @@
 import { useEffect, useState } from 'react'
-import type { EtiquetaOpcao, FiltroFormularios } from '../types'
+import type { FiltroFormularios, OpcoesFormulario } from '../types'
 
 const FILTRO_INICIAL: FiltroFormularios = { busca: '', status: [], disparos: 'qualquer' }
 
@@ -11,19 +11,25 @@ export function esquecerFiltroFormularios() {
   ultimaConsulta = CONSULTA_INICIAL
 }
 
-function semEtiquetaExcluida(filtro: FiltroFormularios, etiquetas?: EtiquetaOpcao[]): FiltroFormularios {
-  const excluida = filtro.idEtiqueta !== undefined && etiquetas?.every((e) => e.idEtiqueta !== filtro.idEtiqueta)
-  return excluida ? { ...filtro, idEtiqueta: undefined } : filtro
+function semExcluidos(filtro: FiltroFormularios, opcoes?: OpcoesFormulario): FiltroFormularios {
+  const etiquetaExcluida = filtro.idEtiqueta !== undefined && opcoes?.etiquetas.every((e) => e.idEtiqueta !== filtro.idEtiqueta)
+  const perguntaExcluida = filtro.idPergunta !== undefined && opcoes?.perguntas.every((p) => p.idPergunta !== filtro.idPergunta)
+  if (!etiquetaExcluida && !perguntaExcluida) return filtro
+  return {
+    ...filtro,
+    idEtiqueta: etiquetaExcluida ? undefined : filtro.idEtiqueta,
+    idPergunta: perguntaExcluida ? undefined : filtro.idPergunta,
+  }
 }
 
-export function useFiltroFormularios(etiquetas?: EtiquetaOpcao[]) {
+export function useFiltroFormularios(opcoes?: OpcoesFormulario) {
   const [consulta, setConsulta] = useState(() => ultimaConsulta)
 
   useEffect(() => {
     ultimaConsulta = consulta
   }, [consulta])
 
-  const filtro = semEtiquetaExcluida(consulta.filtro, etiquetas)
+  const filtro = semExcluidos(consulta.filtro, opcoes)
 
   return {
     filtro,

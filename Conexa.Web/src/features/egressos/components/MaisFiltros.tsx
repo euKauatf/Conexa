@@ -1,5 +1,5 @@
 import { Escolaridade, rotuloEscolaridade, rotuloTurno, rotuloUnidade, Turno, Unidade } from '@/domain'
-import { FiltroDeEscolha, FiltroSuspenso } from '@/shared/components/BarraDeFiltros'
+import { FiltroDeData, FiltroDeEscolha, FiltroSuspenso } from '@/shared/components/BarraDeFiltros'
 import type { FiltroEgressos, OpcoesEgressos } from '../types'
 
 interface MaisFiltrosProps {
@@ -21,8 +21,8 @@ function paraNumero<T extends number>(valor: string): T | undefined {
 }
 
 export function MaisFiltros({ filtro, disparos, onFiltrar }: MaisFiltrosProps) {
-  const { unidade, turno, escolaridade, idDisparo } = filtro
-  const ativos = [unidade, turno, escolaridade, idDisparo].filter((valor) => valor !== undefined).length
+  const { unidade, turno, escolaridade, idDisparo, ultimoEnvio } = filtro
+  const ativos = [unidade, turno, escolaridade, idDisparo, ultimoEnvio].filter((valor) => valor !== undefined).length
 
   return (
     <FiltroSuspenso rotulo="Mais filtros" resumo={ativos ? `Mais filtros (${ativos})` : undefined}>
@@ -36,7 +36,8 @@ export function MaisFiltros({ filtro, disparos, onFiltrar }: MaisFiltrosProps) {
           ...disparos.map((disparo) => ({ valor: String(disparo.idDisparo), rotulo: disparo.nome })),
         ]}
       />
-      {idDisparo !== undefined && <p className="px-2 pb-1 text-xs text-texto-suave">O contato mostra a situação só neste disparo.</p>}
+      {idDisparo !== undefined && <p className="px-2 pb-1 text-xs text-texto-suave">Contato, respostas e último envio consideram só este disparo.</p>}
+      <FiltroDeData rotulo="Último envio" intervalo={ultimoEnvio} onChange={(intervalo) => onFiltrar('ultimoEnvio', intervalo)} />
       <FiltroDeEscolha
         rotuloVisivel
         rotulo="Unidade"

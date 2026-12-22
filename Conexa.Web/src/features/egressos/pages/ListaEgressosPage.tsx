@@ -1,4 +1,4 @@
-import { rotuloSituacao, Situacao } from '@/domain'
+import { rotuloEscolaridade, rotuloSituacao, Situacao } from '@/domain'
 import { BarraDeFiltros, CampoDeBusca, ChipsDeFiltro, FiltroDeEscolha, FiltroSuspenso } from '@/shared/components/BarraDeFiltros'
 import { CabecalhoDaPagina } from '@/shared/components/CabecalhoDaPagina'
 import { FalhaAoCarregar } from '@/shared/components/FalhaAoCarregar'
@@ -21,10 +21,15 @@ const TAMANHO_PAGINA = 10
 const COLUNAS = [
   { titulo: 'Egresso' },
   { titulo: 'Curso' },
-  { titulo: 'Período letivo' },
+  { titulo: 'Escolaridade' },
+  { titulo: 'Período' },
   { titulo: 'Situação' },
   { titulo: 'Contato' },
+  { titulo: 'Respostas' },
+  { titulo: 'Último envio' },
 ]
+
+const formatoData = new Intl.DateTimeFormat('pt-BR', { day: '2-digit', month: '2-digit', year: 'numeric' })
 
 const OPCOES_CONTATO = [
   { valor: '', rotulo: 'Qualquer contato' },
@@ -150,6 +155,7 @@ export function ListaEgressosPage() {
         rotulo="Egressos"
         colunas={COLUNAS}
         carregando={isPending}
+        compacta
         vazio={
           data?.itens.length === 0 && (
             <ListaVazia
@@ -162,7 +168,7 @@ export function ListaEgressosPage() {
       >
         {data?.itens.map((egresso) => (
           <LinhaDaLista key={egresso.idPessoa} selecionada={egresso.idPessoa === idAberto}>
-            <td className="px-4 py-2.5">
+            <td className="py-2.5 pr-2.5 pl-4">
               <button type="button" onClick={() => abrirFicha(egresso.idPessoa)} className="group flex cursor-pointer items-center gap-3 text-left">
                 <span className="grid size-8 shrink-0 place-items-center rounded-full bg-aero-100 text-mini font-semibold text-aero-700">
                   {iniciais(egresso.nome)}
@@ -175,13 +181,20 @@ export function ListaEgressosPage() {
                 </span>
               </button>
             </td>
-            <td className="px-4 py-2.5 align-middle text-texto">{egresso.curso}</td>
-            <td className="px-4 py-2.5 align-middle text-texto-suave tabular-nums">{egresso.periodoLetivo}</td>
-            <td className="px-4 py-2.5 align-middle">
+            <td className="px-2.5 py-2.5 align-middle text-texto">{egresso.curso}</td>
+            <td className="px-2.5 py-2.5 align-middle whitespace-nowrap text-texto-suave">{rotuloEscolaridade[egresso.escolaridade]}</td>
+            <td className="px-2.5 py-2.5 align-middle text-texto-suave tabular-nums">{egresso.periodoLetivo}</td>
+            <td className="px-2.5 py-2.5 align-middle">
               <SituacaoBadge situacao={egresso.situacao} />
             </td>
-            <td className="px-4 py-2.5 align-middle">
+            <td className="px-2.5 py-2.5 align-middle">
               <ContatoBadge contato={egresso.contato} />
+            </td>
+            <td className="px-2.5 py-2.5 align-middle whitespace-nowrap text-texto tabular-nums">
+              {egresso.formulariosRecebidos ? `${egresso.formulariosRespondidos} de ${egresso.formulariosRecebidos}` : '—'}
+            </td>
+            <td className="px-2.5 py-2.5 align-middle whitespace-nowrap text-texto-suave tabular-nums">
+              {egresso.dataUltimoEnvio ? formatoData.format(new Date(egresso.dataUltimoEnvio)) : '—'}
             </td>
           </LinhaDaLista>
         ))}

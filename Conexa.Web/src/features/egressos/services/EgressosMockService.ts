@@ -3,6 +3,7 @@ import { pessoaNaEtiqueta } from '@/mocks/regras'
 import { paginar, simularAtraso } from '@/mocks/utils'
 import { Situacao, StatusEnvio, type Pessoa } from '@/domain'
 import type { PaginaRequest, PaginaResultado } from '@/shared/types/paginacao'
+import { dentroDoIntervalo } from '@/shared/utils/datas'
 import { pontuarBusca } from '@/shared/utils/similaridade'
 import type { EgressoResumo, FichaEgresso, FiltroEgressos, OpcoesEgressos, ResumoEgressos, StatusContato } from '../types'
 import type { EgressosService } from './EgressosService'
@@ -17,6 +18,14 @@ function cursoDa(pessoa: Pessoa) {
 
 function enviosDa(pessoa: Pessoa, idDisparo?: number) {
   return envios.filter((e) => e.idPessoa === pessoa.idPessoa && (idDisparo === undefined || e.idDisparo === idDisparo))
+}
+
+function recebidosDa(pessoa: Pessoa, idDisparo?: number) {
+  return enviosDa(pessoa, idDisparo).filter((e) => e.status === StatusEnvio.Enviado || e.status === StatusEnvio.Respondido)
+}
+
+function ultimoEnvioDa(pessoa: Pessoa, idDisparo?: number): string | undefined {
+  return recebidosDa(pessoa, idDisparo).flatMap((e) => e.dataEnvio ?? []).sort().at(-1)
 }
 
 function contatoDa(pessoa: Pessoa, idDisparo?: number): StatusContato {
@@ -39,14 +48,21 @@ function pontuar(termo: string, pessoa: Pessoa): number {
 }
 
 function paraResumo(pessoa: Pessoa, idDisparo?: number): EgressoResumo {
+  const curso = cursoDa(pessoa)
+  const recebidos = recebidosDa(pessoa, idDisparo)
+
   return {
     idPessoa: pessoa.idPessoa,
     nome: pessoa.nome,
     matricula: pessoa.matricula,
-    curso: cursoDa(pessoa).nome,
+    curso: curso.nome,
+    escolaridade: curso.escolaridade,
     periodoLetivo: turmaDa(pessoa).periodoLetivo,
     situacao: pessoa.situacao,
     contato: contatoDa(pessoa, idDisparo),
+    formulariosRecebidos: recebidos.length,
+    formulariosRespondidos: recebidos.filter((e) => e.status === StatusEnvio.Respondido).length,
+    dataUltimoEnvio: ultimoEnvioDa(pessoa, idDisparo),
   }
 }
 
@@ -67,6 +83,7 @@ function filtrar(filtro: FiltroEgressos): Pessoa[] {
     .filter(({ pessoa }) => filtro.escolaridade === undefined || cursoDa(pessoa).escolaridade === filtro.escolaridade)
     .filter(({ pessoa }) => filtro.idDisparo === undefined || enviosDa(pessoa, filtro.idDisparo).length > 0)
     .filter(({ pessoa }) => !filtro.contato || contatoDa(pessoa, filtro.idDisparo) === filtro.contato)
+    .filter(({ pessoa }) => dentroDoIntervalo(ultimoEnvioDa(pessoa, filtro.idDisparo), filtro.ultimoEnvio))
     .sort((a, b) => b.nota - a.nota || a.pessoa.nome.localeCompare(b.pessoa.nome))
     .map(({ pessoa }) => pessoa)
 }

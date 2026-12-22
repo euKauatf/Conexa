@@ -1,5 +1,6 @@
 import { useEffect, useId, useRef, useState, type ReactNode } from 'react'
 import { ChevronDown, Search } from 'lucide-react'
+import type { IntervaloDeDatas } from '../utils/datas'
 
 const classeControle = 'h-10 rounded-lg border text-sm outline-none transition-colors focus-visible:border-aero-600 focus-visible:ring-2 focus-visible:ring-aero-200'
 
@@ -88,6 +89,40 @@ export function FiltroDeEscolha<T extends string>({ rotulo, opcoes, valor, onCha
   )
 }
 
+interface FiltroDeDataProps {
+  rotulo: string
+  intervalo?: IntervaloDeDatas
+  onChange: (intervalo: IntervaloDeDatas | undefined) => void
+}
+
+export function FiltroDeData({ rotulo, intervalo, onChange }: FiltroDeDataProps) {
+  function mudar(campo: keyof IntervaloDeDatas, valor: string) {
+    const novo = { ...intervalo, [campo]: valor || undefined }
+    onChange(novo.de || novo.ate ? novo : undefined)
+  }
+
+  return (
+    <fieldset className="p-2">
+      <legend className="float-left mb-1 w-full text-xs font-medium text-texto-suave">{rotulo}</legend>
+      <div className="clear-both grid grid-cols-2 gap-2">
+        {(['de', 'ate'] as const).map((campo) => (
+          <label key={campo} className="block space-y-1">
+            <span className="block text-xs text-texto-suave">{campo === 'de' ? 'De' : 'Até'}</span>
+            <input
+              type="date"
+              value={intervalo?.[campo] ?? ''}
+              min={campo === 'ate' ? intervalo?.de : undefined}
+              max={campo === 'de' ? intervalo?.ate : undefined}
+              onChange={(e) => mudar(campo, e.target.value)}
+              className={`${classeControle} w-full px-2 text-xs ${classeDoEstado(Boolean(intervalo?.[campo]))}`}
+            />
+          </label>
+        ))}
+      </div>
+    </fieldset>
+  )
+}
+
 interface FiltroSuspensoProps {
   rotulo: string
   resumo?: string
@@ -142,7 +177,7 @@ export function FiltroSuspenso({ rotulo, resumo, children }: FiltroSuspensoProps
           id={idPainel}
           role="group"
           aria-label={rotulo}
-          className="absolute top-full right-0 z-20 mt-1.5 max-h-80 w-72 overflow-y-auto rounded-lg border border-borda-forte bg-campo p-2 shadow-papel"
+          className="absolute top-full right-0 z-20 mt-1.5 max-h-[min(26rem,60vh)] w-80 overflow-y-auto rounded-lg border border-borda-forte bg-campo p-2 shadow-papel"
         >
           {children}
         </div>

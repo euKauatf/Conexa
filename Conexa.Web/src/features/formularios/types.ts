@@ -1,5 +1,6 @@
 import type { EscalaNota, StatusFormulario, TipoPergunta } from '@/domain'
 import type { EtiquetaOpcao } from '@/features/etiquetas/types'
+import type { IntervaloDeDatas } from '@/shared/utils/datas'
 
 export type { EtiquetaOpcao } from '@/features/etiquetas/types'
 
@@ -43,11 +44,17 @@ export type ErrosFormulario = Partial<Record<'titulo' | 'descricao' | 'perguntas
 
 export type UsoEmDisparos = 'qualquer' | 'nunca' | 'usado'
 
+export type FaixaPerguntas = 'nenhuma' | 'ate5' | 'de6a15' | 'mais15'
+
 export interface FiltroFormularios {
   busca: string
   status: StatusFormulario[]
   idEtiqueta?: number
   disparos: UsoEmDisparos
+  idPergunta?: number
+  tamanho?: FaixaPerguntas
+  ultimoDisparo?: IntervaloDeDatas
+  criacao?: IntervaloDeDatas
 }
 
 export interface FormularioItem {
@@ -60,6 +67,8 @@ export interface FormularioItem {
   etiquetas: EtiquetaOpcao[]
   quantidadeDisparos: number
   ultimoDisparo?: string
+  enviosEntregues: number
+  respostasRecebidas: number
   dataCriacao: string
 }
 

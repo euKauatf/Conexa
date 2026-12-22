@@ -1,13 +1,15 @@
-import { cursos, disparos, etiquetas, formularioPerguntas, formularios, perguntas } from '@/mocks/db'
+import { cursos, disparos, envios, etiquetas, formularioPerguntas, formularios, perguntas } from '@/mocks/db'
 import { paginar, removerOnde, simularAtraso, substituirIds } from '@/mocks/utils'
-import { StatusFormulario, type Etiqueta, type FormularioDoBanco } from '@/domain'
+import { StatusEnvio, StatusFormulario, type Etiqueta, type FormularioDoBanco } from '@/domain'
 import type { PaginaRequest, PaginaResultado } from '@/shared/types/paginacao'
+import { dentroDoIntervalo } from '@/shared/utils/datas'
 import { ErroDeCampo, ErroDeRegra } from '@/shared/utils/erros'
 import { pontuarBusca } from '@/shared/utils/similaridade'
 import { normalizar } from '@/shared/utils/texto'
 import { minutosEstimados } from '../regras'
 import type {
   EtiquetaOpcao,
+  FaixaPerguntas,
   FiltroFormularios,
   FormularioCriadoInfo,
   FormularioEdicao,
@@ -33,6 +35,8 @@ function montarItem(formulario: FormularioDoBanco): FormularioItem {
   const idsPerguntas = formularioPerguntas.filter((f) => f.idFormulario === formulario.idFormulario).map((f) => f.idPergunta)
   const doFormulario = perguntas.filter((p) => idsPerguntas.includes(p.idPergunta))
   const seusDisparos = disparos.filter((d) => d.idFormulario === formulario.idFormulario)
+  const seusEnvios = envios.filter((e) => e.idFormulario === formulario.idFormulario)
+  const respostasRecebidas = seusEnvios.filter((e) => e.status === StatusEnvio.Respondido).length
 
   return {
     idFormulario: formulario.idFormulario,
@@ -44,6 +48,8 @@ function montarItem(formulario: FormularioDoBanco): FormularioItem {
     etiquetas: etiquetas.filter((e) => e.idsFormularios.includes(formulario.idFormulario)).map(paraOpcao),
     quantidadeDisparos: seusDisparos.length,
     ultimoDisparo: seusDisparos.map((d) => d.dataDisparo).sort().at(-1),
+    enviosEntregues: respostasRecebidas + seusEnvios.filter((e) => e.status === StatusEnvio.Enviado).length,
+    respostasRecebidas,
     dataCriacao: formulario.dataCriacao,
   }
 }
@@ -52,6 +58,21 @@ function passaNosDisparos(quantidade: number, uso: UsoEmDisparos): boolean {
   if (uso === 'nunca') return quantidade === 0
   if (uso === 'usado') return quantidade > 0
   return true
+}
+
+function passaNoTamanho(quantidade: number, faixa?: FaixaPerguntas): boolean {
+  switch (faixa) {
+    case 'nenhuma':
+      return quantidade === 0
+    case 'ate5':
+      return quantidade >= 1 && quantidade <= 5
+    case 'de6a15':
+      return quantidade >= 6 && quantidade <= 15
+    case 'mais15':
+      return quantidade > 15
+    default:
+      return true
+  }
 }
 
 function perguntasDo(idFormulario: number): number[] {
@@ -85,6 +106,10 @@ function filtrar(filtro: FiltroFormularios): FormularioItem[] {
     .filter(({ item }) => filtro.status.length === 0 || filtro.status.includes(item.status))
     .filter(({ item }) => filtro.idEtiqueta === undefined || item.etiquetas.some((e) => e.idEtiqueta === filtro.idEtiqueta))
     .filter(({ item }) => passaNosDisparos(item.quantidadeDisparos, filtro.disparos))
+    .filter(({ item }) => filtro.idPergunta === undefined || perguntasDo(item.idFormulario).includes(filtro.idPergunta))
+    .filter(({ item }) => passaNoTamanho(item.quantidadePerguntas, filtro.tamanho))
+    .filter(({ item }) => dentroDoIntervalo(item.ultimoDisparo, filtro.ultimoDisparo))
+    .filter(({ item }) => dentroDoIntervalo(item.dataCriacao, filtro.criacao))
     .sort((a, b) => b.nota - a.nota || b.item.dataCriacao.localeCompare(a.item.dataCriacao))
     .map(({ item }) => item)
 }

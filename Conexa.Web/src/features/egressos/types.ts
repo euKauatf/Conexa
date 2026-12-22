@@ -1,4 +1,5 @@
 import type { CorEtiqueta, Escolaridade, Situacao, StatusEnvio, Turno, Unidade } from '@/domain'
+import type { IntervaloDeDatas } from '@/shared/utils/datas'
 
 export type StatusContato = 'semContato' | 'aguardando' | 'respondeu'
 
@@ -7,9 +8,13 @@ export interface EgressoResumo {
   nome: string
   matricula: string
   curso: string
+  escolaridade: Escolaridade
   periodoLetivo: string
   situacao: Situacao
   contato: StatusContato
+  formulariosRecebidos: number
+  formulariosRespondidos: number
+  dataUltimoEnvio?: string
 }
 
 export interface FiltroEgressos {
@@ -24,6 +29,7 @@ export interface FiltroEgressos {
   turno?: Turno
   escolaridade?: Escolaridade
   idDisparo?: number
+  ultimoEnvio?: IntervaloDeDatas
 }
 
 export interface ResumoEgressos {

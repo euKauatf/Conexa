@@ -11,7 +11,7 @@ import { LinhaDaLista, ListaVazia, SeloDeDestaque, TabelaDaLista } from '@/share
 import { useDestaque } from '@/shared/hooks/useDestaque'
 import { plural } from '@/shared/utils/texto'
 import { EtiquetaVisual } from '../components/EtiquetaVisual'
-import { TipoEtiquetaBadge } from '../components/TipoEtiquetaBadge'
+import { MaisFiltros } from '../components/MaisFiltros'
 import { useExcluirEtiqueta } from '../hooks/useEdicaoEtiqueta'
 import { useEtiquetas } from '../hooks/useEtiquetas'
 import { useOpcoesEtiqueta } from '../hooks/useOpcoesEtiqueta'
@@ -50,14 +50,17 @@ const FILTROS_DE_USO = [
 
 const COLUNAS = [
   { titulo: 'Etiqueta' },
-  { titulo: 'Tipo' },
   { titulo: 'Público' },
   { titulo: 'Perguntas', centralizada: true },
   { titulo: 'Formulários', centralizada: true },
   { titulo: 'Disparos', centralizada: true },
   { titulo: 'Egressos', centralizada: true },
+  { titulo: 'Último disparo' },
+  { titulo: 'Criada em' },
   { titulo: 'Ações', oculta: true },
 ]
+
+const formatoData = new Intl.DateTimeFormat('pt-BR', { day: '2-digit', month: '2-digit', year: '2-digit' })
 
 function Contagem({ valor }: { valor: number }) {
   return valor === 0 ? (
@@ -194,6 +197,7 @@ export function ListaEtiquetasPage() {
           onChange={(egressos) => filtrar('egressos', egressos)}
           opcoes={OPCOES_EGRESSOS}
         />
+        <MaisFiltros filtro={filtro} periodosLetivos={opcoes.data?.periodosLetivos ?? []} onFiltrar={filtrar} />
       </BarraDeFiltros>
 
       {isError && <FalhaAoCarregar mensagem="Não foi possível carregar as etiquetas." onTentarDeNovo={() => refetch()} />}
@@ -204,6 +208,7 @@ export function ListaEtiquetasPage() {
         rotulo="Etiquetas"
         colunas={COLUNAS}
         carregando={isPending}
+        compacta
         vazio={
           data?.itens.length === 0 && (
             <ListaVazia
@@ -219,22 +224,22 @@ export function ListaEtiquetasPage() {
           const nova = etiqueta.idEtiqueta === destaque?.idDestaque
           return (
             <LinhaDaLista key={etiqueta.idEtiqueta} destacada={nova}>
-              <td className="max-w-72 px-4 py-2.5">
+              <td className="max-w-60 py-2.5 pr-2.5 pl-4">
                 <div className="flex flex-wrap items-center gap-2">
                   <EtiquetaVisual titulo={etiqueta.titulo} cor={etiqueta.cor} />
                   {nova && <SeloDeDestaque>{destaque?.rotulo}</SeloDeDestaque>}
                 </div>
-                {etiqueta.descricao && <p className="mt-1.5 line-clamp-2 text-xs text-texto-suave">{etiqueta.descricao}</p>}
+                <p title={etiqueta.descricao} className="mt-1 line-clamp-1 text-xs text-texto-suave">
+                  <span className="font-medium text-texto">{rotuloTipoEtiqueta[etiqueta.tipo]}</span>
+                  {etiqueta.descricao && ` · ${etiqueta.descricao}`}
+                </p>
               </td>
-              <td className="px-4 py-2.5">
-                <TipoEtiquetaBadge tipo={etiqueta.tipo} />
-              </td>
-              <td className="w-[32%] px-4 py-2.5 text-xs">
+              <td className="w-[24%] px-2.5 py-2.5 text-xs">
                 <p className="text-texto">{etiqueta.nomesCursos.length ? etiqueta.nomesCursos.join(', ') : 'Todos os cursos'}</p>
-                <p className="text-texto-suave">{etiqueta.situacoes.map((s) => rotuloSituacao[s]).join(', ')}</p>
-                {etiqueta.periodosLetivos.length > 0 && (
-                  <p className="text-texto-suave tabular-nums">{etiqueta.periodosLetivos.join(', ')}</p>
-                )}
+                <p className="text-texto-suave tabular-nums">
+                  {etiqueta.situacoes.map((s) => rotuloSituacao[s]).join(', ')}
+                  {etiqueta.periodosLetivos.length > 0 && ` · ${etiqueta.periodosLetivos.join(', ')}`}
+                </p>
               </td>
               <td className="px-2 py-2.5 text-center tabular-nums">
                 <Contagem valor={etiqueta.usosEmPerguntas} />
@@ -248,6 +253,16 @@ export function ListaEtiquetasPage() {
               <td className="px-2 py-2.5 text-center tabular-nums">
                 <Contagem valor={etiqueta.quantidadeEgressos} />
               </td>
+              <td className="px-2.5 py-2.5 whitespace-nowrap text-texto tabular-nums">
+                {etiqueta.ultimoDisparo ? (
+                  formatoData.format(new Date(etiqueta.ultimoDisparo))
+                ) : (
+                  <span className="text-texto-suave" aria-label="nunca disparada">
+                    —
+                  </span>
+                )}
+              </td>
+              <td className="px-2.5 py-2.5 whitespace-nowrap text-texto-suave tabular-nums">{formatoData.format(new Date(etiqueta.dataCriacao))}</td>
               <td className="w-px px-2 py-2">
                 <AcoesDaLinha
                   nome={etiqueta.titulo}
