@@ -27,7 +27,7 @@ export function PainelLateral({ aberto, rotulo, onFechar, cabecalho, children }:
         if (e.target === e.currentTarget) onFechar()
       }}
       aria-label={rotulo}
-      className="painel-lateral fixed inset-y-0 right-0 left-auto m-0 h-dvh max-h-none w-[min(30rem,100vw)] max-w-none overflow-hidden border-l border-borda bg-papel p-0 text-texto shadow-papel backdrop:bg-estojo-escuro/50"
+      className="painel-lateral fixed inset-y-0 right-0 left-auto m-0 h-dvh max-h-none w-[min(30rem,100vw)] max-w-none overflow-hidden border-l border-borda bg-papel p-0 text-texto shadow-papel backdrop:bg-tinta/50"
     >
       {aberto && (
         <div className="flex h-full flex-col">

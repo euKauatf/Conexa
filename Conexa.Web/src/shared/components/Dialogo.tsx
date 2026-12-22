@@ -1,4 +1,4 @@
-import { useEffect, useRef, type ReactNode } from 'react'
+import { useEffect, useId, useRef, useState, type ReactNode } from 'react'
 import { X } from 'lucide-react'
 
 interface DialogoProps {
@@ -12,26 +12,37 @@ interface DialogoProps {
 
 export function Dialogo({ aberto, titulo, descricao, onFechar, estreito, children }: DialogoProps) {
   const ref = useRef<HTMLDialogElement>(null)
+  const idTitulo = useId()
+  const [fechamentos, setFechamentos] = useState(0)
 
   useEffect(() => {
     const dialogo = ref.current
     if (!dialogo) return
     if (aberto && !dialogo.open) dialogo.showModal()
     if (!aberto && dialogo.open) dialogo.close()
-  }, [aberto])
+  }, [aberto, fechamentos])
 
   return (
     <dialog
       ref={ref}
-      onClose={onFechar}
-      aria-labelledby="dialogo-titulo"
-      className={`m-auto max-h-[92vh] ${estreito ? 'w-[min(28rem,92vw)]' : 'w-[min(76rem,95vw)]'} overflow-hidden rounded-xl border border-borda bg-papel p-0 text-texto shadow-papel backdrop:bg-estojo-escuro/60 backdrop:backdrop-blur-[2px]`}
+      onCancel={(evento) => {
+        if (evento.target !== evento.currentTarget || !evento.cancelable) return
+        evento.preventDefault()
+        onFechar()
+      }}
+      onClose={(evento) => {
+        if (evento.target !== evento.currentTarget || !aberto || evento.currentTarget.open) return
+        onFechar()
+        setFechamentos((total) => total + 1)
+      }}
+      aria-labelledby={idTitulo}
+      className={`m-auto max-h-[92vh] ${estreito ? 'w-[min(28rem,92vw)]' : 'w-[min(76rem,95vw)]'} overflow-hidden rounded-xl border border-borda bg-papel p-0 text-texto shadow-papel backdrop:bg-tinta/60 backdrop:backdrop-blur-[2px]`}
     >
       {aberto && (
         <div className="flex max-h-[92vh] flex-col">
           <header className="flex items-start justify-between gap-4 border-b border-borda bg-papel-2 px-6 py-4">
             <div>
-              <h2 id="dialogo-titulo" className="text-lg font-semibold text-aero-800">
+              <h2 id={idTitulo} className="text-lg font-semibold text-aero-800">
                 {titulo}
               </h2>
               {descricao && <p className="mt-0.5 text-sm text-texto-suave">{descricao}</p>}

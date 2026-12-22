@@ -55,7 +55,7 @@ export function EditorTextoRico({ valor, onChange, atributos, placeholder, maxLe
   }
 
   return (
-    <div className="overflow-hidden rounded-lg border border-borda-forte bg-white focus-within:border-aero-500 focus-within:ring-2 focus-within:ring-aero-100 has-aria-invalid:border-perigo">
+    <div className="overflow-hidden rounded-lg border border-borda-forte bg-campo focus-within:border-aero-500 focus-within:ring-2 focus-within:ring-aero-100 has-aria-invalid:border-perigo">
       <div role="toolbar" aria-label="Formatação do texto" className="flex items-center gap-0.5 border-b border-borda bg-papel-2 px-1.5 py-1">
         {BOTOES.map(({ marcacao, rotulo, atalho: tecla, Icone }) => {
           const dica = tecla ? `${rotulo} (Ctrl+${tecla.toUpperCase()})` : rotulo
@@ -67,13 +67,13 @@ export function EditorTextoRico({ valor, onChange, atributos, placeholder, maxLe
               onClick={() => aplicar(marcacao)}
               aria-label={dica}
               title={dica}
-              className="grid size-8 cursor-pointer place-items-center rounded-md text-aero-800 transition-colors hover:bg-white hover:shadow-cartao"
+              className="grid size-8 cursor-pointer place-items-center rounded-md text-aero-800 transition-colors hover:bg-campo hover:shadow-cartao"
             >
               <Icone size={16} strokeWidth={2.25} aria-hidden="true" />
             </button>
           )
         })}
-        <span className="ml-auto pr-1 font-mono text-[0.62rem] text-texto-suave">**negrito** *itálico* __sublinhado__ ~~riscado~~</span>
+        <span className="ml-auto pr-1 font-mono text-mini text-texto-suave">**negrito** *itálico* __sublinhado__ ~~riscado~~</span>
       </div>
       <textarea
         {...atributos}

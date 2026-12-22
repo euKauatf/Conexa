@@ -3,6 +3,7 @@
 @import '@fontsource-variable/geist-mono';
 @import './styles/tokens.css';
 @import './styles/papel.css';
+@import './styles/tema-claro.css';
 
 @layer base {
   html,

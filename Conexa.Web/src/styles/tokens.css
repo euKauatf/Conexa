@@ -22,11 +22,29 @@
   --color-papel: #fdfbf7;
   --color-papel-2: #f6f1e6;
   --color-papel-3: #eee6d3;
+  --color-ficha: #fffefa;
+  --color-campo: #ffffff;
+  --color-sobre-cor: #ffffff;
+  --color-recado: #fbe9a6;
 
-  --color-div-1: #f28b7d;  --color-div-2: #f6ad5c;  --color-div-3: #f2d264;  --color-div-4: #8fcf86;  --color-div-5: #6fcfbf;  --color-div-6: #7fb0ee;  --color-div-7: #a99bea;  --color-div-8: #ee9cc6;
+  --color-div-1: #e58f83;
+  --color-div-2: #ecb070;
+  --color-div-3: #e8cd74;
+  --color-div-4: #95c78d;
+  --color-div-5: #7fc4b8;
+  --color-div-6: #88afdf;
+  --color-div-7: #a89ed9;
+  --color-div-8: #dfa0bc;
   --color-estojo: #1f2633;
   --color-estojo-escuro: #171c26;
-  --color-estojo-claro: #2b3444;
+  --color-estojo-texto: #c5d0de;
+  --color-estojo-suave: #97a8bf;
+  --color-sobre-estojo: #ffffff;
+  --color-estojo-realce: rgb(255 255 255 / 0.06);
+  --color-estojo-linha: rgb(255 255 255 / 0.14);
+  --color-tinta: #171c26;
+  --color-placa: #1f2633;
+  --color-sobre-placa: #fdfbf7;
 
   --color-ok: #2f6b4b;
   --color-ok-fundo: #e2f0e7;
@@ -42,13 +60,20 @@
   --color-borda: #e4ddcd;
   --color-borda-forte: #cfc4ab;
   --color-texto: #1c2633;
-  --color-texto-suave: #66707c;
+  --color-texto-suave: #4f5a67;
 
   --font-sans: 'Geist Variable', 'Segoe UI', system-ui, sans-serif;
   --font-mono: 'Geist Mono Variable', ui-monospace, Consolas, monospace;
 
-  --shadow-papel: 0 1px 0 rgb(255 255 255 / 0.6) inset, 0 1px 2px rgb(60 45 20 / 0.08), 0 8px 24px -12px rgb(60 45 20 / 0.25);
-  --shadow-cartao: 0 1px 2px rgb(60 45 20 / 0.06), 0 4px 12px -6px rgb(60 45 20 / 0.15);
+  --text-mini: 0.75rem;
+  --text-mini--line-height: 1.4;
+  --text-xs: 0.8125rem;
+  --text-xs--line-height: 1.45;
+  --text-sm: 0.9375rem;
+  --text-sm--line-height: 1.5;
+
+  --shadow-papel: 0 1px 0 var(--cor-brilho) inset, 0 1px 2px rgb(var(--cor-sombra) / 0.08), 0 8px 24px -12px rgb(var(--cor-sombra) / 0.25);
+  --shadow-cartao: 0 1px 2px rgb(var(--cor-sombra) / 0.06), 0 4px 12px -6px rgb(var(--cor-sombra) / 0.15);
 
   --radius-folha: 0.875rem;
 }

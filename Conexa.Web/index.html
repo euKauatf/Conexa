@@ -5,6 +5,16 @@
     <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
     <title>Conexa · Egressos UGB</title>
+    <script>
+      ;(function () {
+        var escolhido = null
+        try {
+          escolhido = localStorage.getItem('conexa:tema')
+        } catch (e) {}
+        var escuro = escolhido ? escolhido === 'escuro' : matchMedia('(prefers-color-scheme: dark)').matches
+        document.documentElement.dataset.tema = escuro ? 'escuro' : 'claro'
+      })()
+    </script>
   </head>
   <body>
     <div id="root"></div>
