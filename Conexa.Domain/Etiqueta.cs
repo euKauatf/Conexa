@@ -10,6 +10,5 @@ namespace Conexa.Domain
     {
         public int IdEtiqueta { get; set; }
         public string Titulo { get; set; } = string.Empty;
-
     }
 }
