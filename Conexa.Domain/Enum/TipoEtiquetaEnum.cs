@@ -1,8 +1,9 @@
-﻿using System;
-
-public class Class1
+﻿namespace Conexa.Domain.Enum
 {
-	public Class1()
-	{
-	}
+    public enum TipoEtiquetaEnum
+
+    {
+        Generica = 1,
+        Especifica = 2
+    }
 }
