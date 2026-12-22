@@ -1,4 +1,5 @@
 import type { EscalaNota, StatusFormulario, TipoPergunta } from '@/domain'
+import type { IntervaloDeDatas } from '@/shared/utils/datas'
 
 export const MINIMO_PESSOAS_VISIVEIS = 5
 
@@ -13,6 +14,20 @@ export interface ResultadoItem {
   respondidos: number
   pessoas: number
   ultimoDisparo: string
+  prazoFinal: string
+  recebendoRespostas: boolean
+}
+
+export type Coleta = 'aberta' | 'encerrada'
+
+export type FaixaTaxa = 'ate25' | 'de25a50' | 'mais50'
+
+export interface FiltroListaResultados {
+  busca: string
+  status?: StatusFormulario
+  coleta?: Coleta
+  taxa?: FaixaTaxa
+  ultimoDisparo?: IntervaloDeDatas
 }
 
 export interface FiltroResultado {

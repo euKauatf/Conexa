@@ -1,12 +1,16 @@
 import { StatusEnvio, TipoPergunta, type EnvioFormulario, type PerguntaDoBanco, type Resposta } from '@/domain'
 import { cursos, disparos, envios, formularioPerguntas, formularios, perguntas, pessoas, respostas, turmas } from '@/mocks/db'
 import { simularAtraso } from '@/mocks/utils'
+import { dentroDoIntervalo } from '@/shared/utils/datas'
 import { ErroDeRegra } from '@/shared/utils/erros'
+import { pontuarBusca } from '@/shared/utils/similaridade'
 import { textoSemFormatacao } from '@/shared/utils/textoRico'
 import { avaliarProtecao, contarPessoas, type Respondente } from '../anonimato'
 import { explicacaoDaProtecao } from '../formatos'
 import type {
   ContagemDeResposta,
+  FaixaTaxa,
+  FiltroListaResultados,
   FiltroResultado,
   Participacao,
   Protecao,
@@ -145,14 +149,40 @@ function valorDaCelula(pergunta: PerguntaDoBanco, daPessoa: Resposta[]): string 
     .join(' | ')
 }
 
+function passaNaTaxa({ respondidos, entregues }: ResultadoItem, faixa?: FaixaTaxa): boolean {
+  const taxa = entregues ? respondidos / entregues : 0
+  switch (faixa) {
+    case 'ate25':
+      return taxa < 0.25
+    case 'de25a50':
+      return taxa >= 0.25 && taxa <= 0.5
+    case 'mais50':
+      return taxa > 0.5
+    default:
+      return true
+  }
+}
+
+function passaNoFiltro(item: ResultadoItem, filtro: FiltroListaResultados): boolean {
+  const termo = filtro.busca.trim()
+  return (
+    (!termo || pontuarBusca(termo, item.titulo) > 0) &&
+    (filtro.status === undefined || item.status === filtro.status) &&
+    (!filtro.coleta || item.recebendoRespostas === (filtro.coleta === 'aberta')) &&
+    passaNaTaxa(item, filtro.taxa) &&
+    dentroDoIntervalo(item.ultimoDisparo, filtro.ultimoDisparo)
+  )
+}
+
 export class ResultadosMockService implements ResultadosService {
-  async listar(): Promise<ResultadoItem[]> {
+  async listar(filtro: FiltroListaResultados): Promise<ResultadoItem[]> {
     await simularAtraso()
     return formularios
       .map((formulario) => {
         const dele = disparos.filter((d) => d.idFormulario === formulario.idFormulario)
         const seus = envios.filter((e) => e.idFormulario === formulario.idFormulario)
         const { entregues, respondidos, pessoas } = participacaoDe(seus)
+        const prazoFinal = dele.map((d) => d.dataLimite).sort().at(-1) ?? ''
         return {
           idFormulario: formulario.idFormulario,
           titulo: formulario.titulo,
@@ -162,9 +192,11 @@ export class ResultadosMockService implements ResultadosService {
           respondidos,
           pessoas,
           ultimoDisparo: dele.map((d) => d.dataDisparo).sort().at(-1) ?? '',
+          prazoFinal,
+          recebendoRespostas: prazoFinal > new Date().toISOString(),
         }
       })
-      .filter((item) => item.quantidadeDisparos > 0)
+      .filter((item) => item.quantidadeDisparos > 0 && passaNoFiltro(item, filtro))
       .sort((a, b) => b.ultimoDisparo.localeCompare(a.ultimoDisparo))
   }
 

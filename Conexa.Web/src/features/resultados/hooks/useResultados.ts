@@ -1,10 +1,15 @@
 import { keepPreviousData, useMutation, useQuery } from '@tanstack/react-query'
 import { useServices } from '@/app/services/useServices'
-import type { FiltroResultado } from '../types'
+import type { FiltroListaResultados, FiltroResultado } from '../types'
 
-export function useListaDeResultados() {
+export function useListaDeResultados(filtro: FiltroListaResultados) {
   const { resultados } = useServices()
-  return useQuery({ queryKey: ['resultados'], queryFn: () => resultados.listar(), staleTime: 0 })
+  return useQuery({
+    queryKey: ['resultados', 'lista', filtro],
+    queryFn: () => resultados.listar(filtro),
+    placeholderData: keepPreviousData,
+    staleTime: 0,
+  })
 }
 
 export function useResultadoFormulario(idFormulario: number, filtro: FiltroResultado) {

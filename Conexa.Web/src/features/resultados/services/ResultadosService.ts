@@ -1,7 +1,7 @@
-import type { FiltroResultado, ResultadoFormulario, ResultadoItem, TabelaAnonima } from '../types'
+import type { FiltroListaResultados, FiltroResultado, ResultadoFormulario, ResultadoItem, TabelaAnonima } from '../types'
 
 export interface ResultadosService {
-  listar(): Promise<ResultadoItem[]>
+  listar(filtro: FiltroListaResultados): Promise<ResultadoItem[]>
   obter(idFormulario: number, filtro: FiltroResultado): Promise<ResultadoFormulario | null>
   respostasAnonimas(idFormulario: number, filtro: FiltroResultado): Promise<TabelaAnonima>
 }
