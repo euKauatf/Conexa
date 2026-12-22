@@ -17,7 +17,7 @@ export function PerguntaCriada({ pergunta, etiquetas, onCriarOutra }: PerguntaCr
 
   return (
     <div role="status" className="entrar mx-auto max-w-xl">
-      <div className="fita relative rounded-lg border border-borda bg-ficha px-8 pt-9 pb-7 shadow-papel">
+      <div className="rounded-lg border border-borda bg-ficha px-8 pt-9 pb-7 shadow-papel">
         <div className="text-center">
           <span className="mx-auto grid size-14 place-items-center rounded-full bg-ok-fundo text-ok">
             <CircleCheck size={30} aria-hidden="true" />
@@ -51,7 +51,7 @@ export function PerguntaCriada({ pergunta, etiquetas, onCriarOutra }: PerguntaCr
           <button
             type="button"
             onClick={() => navigate('/perguntas/lista', { state: { idDestaque: pergunta.idPergunta, rotulo: 'Nova' } })}
-            className="inline-flex cursor-pointer items-center gap-2 rounded-lg bg-aero-800 px-4 py-2.5 text-sm font-semibold text-sobre-cor shadow-cartao transition-colors hover:bg-aero-700"
+            className="inline-flex cursor-pointer items-center gap-2 rounded-lg bg-aero-800 px-4 py-2.5 text-sm font-semibold text-sobre-cor transition-colors hover:bg-aero-700"
           >
             <List size={16} aria-hidden="true" />
             Ver na lista

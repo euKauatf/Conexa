@@ -15,8 +15,12 @@ function cursoDa(pessoa: Pessoa) {
   return cursos.find((c) => c.idCurso === turmaDa(pessoa).idCurso)!
 }
 
-function contatoDa(pessoa: Pessoa): StatusContato {
-  const seus = envios.filter((e) => e.idPessoa === pessoa.idPessoa)
+function enviosDa(pessoa: Pessoa, idDisparo?: number) {
+  return envios.filter((e) => e.idPessoa === pessoa.idPessoa && (idDisparo === undefined || e.idDisparo === idDisparo))
+}
+
+function contatoDa(pessoa: Pessoa, idDisparo?: number): StatusContato {
+  const seus = enviosDa(pessoa, idDisparo)
   if (seus.some((e) => e.status === StatusEnvio.Respondido)) return 'respondeu'
   if (seus.some((e) => e.status === StatusEnvio.Enviado)) return 'aguardando'
   return 'semContato'
@@ -34,7 +38,7 @@ function pontuar(termo: string, pessoa: Pessoa): number {
   return pontuarBusca(termo, pessoa.nome)
 }
 
-function paraResumo(pessoa: Pessoa): EgressoResumo {
+function paraResumo(pessoa: Pessoa, idDisparo?: number): EgressoResumo {
   return {
     idPessoa: pessoa.idPessoa,
     nome: pessoa.nome,
@@ -42,7 +46,7 @@ function paraResumo(pessoa: Pessoa): EgressoResumo {
     curso: cursoDa(pessoa).nome,
     periodoLetivo: turmaDa(pessoa).periodoLetivo,
     situacao: pessoa.situacao,
-    contato: contatoDa(pessoa),
+    contato: contatoDa(pessoa, idDisparo),
   }
 }
 
@@ -58,7 +62,11 @@ function filtrar(filtro: FiltroEgressos): Pessoa[] {
     .filter(({ pessoa }) => !filtro.periodoAte || turmaDa(pessoa).periodoLetivo <= filtro.periodoAte)
     .filter(({ pessoa }) => filtro.situacoes.length === 0 || filtro.situacoes.includes(pessoa.situacao))
     .filter(({ pessoa }) => !etiqueta || pessoaNaEtiqueta(pessoa, turmaDa(pessoa), etiqueta))
-    .filter(({ pessoa }) => !filtro.contato || contatoDa(pessoa) === filtro.contato)
+    .filter(({ pessoa }) => filtro.unidade === undefined || cursoDa(pessoa).unidade === filtro.unidade)
+    .filter(({ pessoa }) => filtro.turno === undefined || cursoDa(pessoa).turno === filtro.turno)
+    .filter(({ pessoa }) => filtro.escolaridade === undefined || cursoDa(pessoa).escolaridade === filtro.escolaridade)
+    .filter(({ pessoa }) => filtro.idDisparo === undefined || enviosDa(pessoa, filtro.idDisparo).length > 0)
+    .filter(({ pessoa }) => !filtro.contato || contatoDa(pessoa, filtro.idDisparo) === filtro.contato)
     .sort((a, b) => b.nota - a.nota || a.pessoa.nome.localeCompare(b.pessoa.nome))
     .map(({ pessoa }) => pessoa)
 }
@@ -66,7 +74,7 @@ function filtrar(filtro: FiltroEgressos): Pessoa[] {
 export class EgressosMockService implements EgressosService {
   async listar(filtro: FiltroEgressos, pagina: PaginaRequest): Promise<PaginaResultado<EgressoResumo>> {
     await simularAtraso()
-    return paginar(filtrar(filtro).map(paraResumo), pagina)
+    return paginar(filtrar(filtro).map((pessoa) => paraResumo(pessoa, filtro.idDisparo)), pagina)
   }
 
   async obterResumo(filtro: FiltroEgressos): Promise<ResumoEgressos> {
@@ -85,6 +93,9 @@ export class EgressosMockService implements EgressosService {
       cursos: cursos.map(({ idCurso, nome }) => ({ idCurso, nome })).sort((a, b) => a.nome.localeCompare(b.nome)),
       periodosLetivos: [...new Set(turmas.map((t) => t.periodoLetivo))].sort(),
       etiquetas: etiquetas.map(({ idEtiqueta, titulo, cor }) => ({ idEtiqueta, titulo, cor })),
+      disparos: [...disparos]
+        .sort((a, b) => b.dataDisparo.localeCompare(a.dataDisparo))
+        .map(({ idDisparo, nome }) => ({ idDisparo, nome })),
     }
   }
 

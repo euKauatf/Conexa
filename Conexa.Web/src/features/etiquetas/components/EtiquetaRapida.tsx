@@ -88,7 +88,7 @@ export function EtiquetaRapida({ tituloInicial, onCriada }: EtiquetaRapidaProps)
         )}
       </Campo>
 
-      <div className="space-y-2.5 border-t border-dashed border-borda-forte pt-4">
+      <div className="space-y-2.5 border-t border-borda pt-4">
         <EtiquetaVisual titulo={rascunho.titulo.trim() || 'Título da etiqueta'} cor={rascunho.cor} />
         <p className="text-xs text-texto-suave">
           Ela nasce genérica e vale para todos os cursos e períodos. Para mudar isso depois, edite na seção Etiquetas.
@@ -105,7 +105,7 @@ export function EtiquetaRapida({ tituloInicial, onCriada }: EtiquetaRapidaProps)
       <button
         type="submit"
         disabled={criar.isPending}
-        className="inline-flex w-full cursor-pointer items-center justify-center gap-2 rounded-lg bg-aero-800 px-4 py-2.5 text-sm font-semibold text-sobre-cor shadow-cartao transition-colors hover:bg-aero-700 disabled:cursor-wait disabled:opacity-70"
+        className="inline-flex w-full cursor-pointer items-center justify-center gap-2 rounded-lg bg-aero-800 px-4 py-2.5 text-sm font-semibold text-sobre-cor transition-colors hover:bg-aero-700 disabled:cursor-wait disabled:opacity-70"
       >
         {criar.isPending ? <LoaderCircle size={16} className="animate-spin" aria-hidden="true" /> : <Plus size={16} aria-hidden="true" />}
         {criar.isPending ? 'Criando…' : 'Criar e usar'}

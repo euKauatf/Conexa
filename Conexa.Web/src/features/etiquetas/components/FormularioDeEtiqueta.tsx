@@ -307,7 +307,7 @@ export function FormularioDeEtiqueta({ inicial, textoBotao, rotuloLimpar, aviso,
       </div>
 
       <aside className="entrar space-y-4 xl:sticky xl:top-0" style={{ '--ordem': 4 } as CSSProperties}>
-        <div className="fita rounded-lg border border-borda bg-ficha p-5 shadow-papel">
+        <div className="rounded-lg border border-borda bg-ficha p-5 shadow-papel">
           <p className="text-xs font-semibold text-texto">Prévia</p>
           <div className="mt-4 mb-2">
             <EtiquetaVisual
@@ -319,7 +319,7 @@ export function FormularioDeEtiqueta({ inicial, textoBotao, rotuloLimpar, aviso,
           </div>
           {rascunho.descricao.trim() && <p className="mt-3 text-sm text-texto-suave">{rascunho.descricao.trim()}</p>}
 
-          <dl className="mt-5 space-y-2 border-t border-dashed border-borda-forte pt-4 text-sm">
+          <dl className="mt-5 space-y-2 border-t border-borda pt-4 text-sm">
             {[
               ['Situações', rascunho.situacoes.length ? rascunho.situacoes.map((s) => rotuloSituacao[s]).join(', ') : '—'],
               ['Cursos', textoDosCursos],
@@ -346,7 +346,7 @@ export function FormularioDeEtiqueta({ inicial, textoBotao, rotuloLimpar, aviso,
           <button
             type="submit"
             disabled={salvando}
-            className="inline-flex flex-1 cursor-pointer items-center justify-center gap-2 rounded-lg bg-aero-800 px-4 py-2.5 text-sm font-semibold text-sobre-cor shadow-cartao transition-colors hover:bg-aero-700 disabled:cursor-wait disabled:opacity-70"
+            className="inline-flex flex-1 cursor-pointer items-center justify-center gap-2 rounded-lg bg-aero-800 px-4 py-2.5 text-sm font-semibold text-sobre-cor transition-colors hover:bg-aero-700 disabled:cursor-wait disabled:opacity-70"
           >
             {salvando ? <LoaderCircle size={16} className="animate-spin" aria-hidden="true" /> : <Save size={16} aria-hidden="true" />}
             {salvando ? 'Salvando…' : textoBotao}

@@ -301,13 +301,13 @@ export function EditorDeFormulario({ inicial, acoes, rotuloLimpar, perguntasTrav
       </div>
 
       <aside className="entrar space-y-4 xl:sticky xl:top-0" style={{ '--ordem': 3 } as CSSProperties}>
-        <div className="fita rounded-lg border border-borda bg-ficha shadow-papel">
+        <div className="rounded-lg border border-borda bg-ficha shadow-papel">
           <p className="px-5 pt-5 text-xs font-semibold text-texto">Como o egresso vai ver</p>
           <div className="max-h-[36vh] overflow-y-auto px-5 pt-4 pb-5">
             <PreviaFormulario titulo={rascunho.titulo} descricao={rascunho.descricao} perguntas={escolhidas} />
           </div>
 
-          <dl className="grid grid-cols-2 gap-3 border-t border-dashed border-borda-forte px-5 py-4 text-sm">
+          <dl className="grid grid-cols-2 gap-3 border-t border-borda px-5 py-4 text-sm">
             <div className="flex items-center gap-2">
               <ListChecks size={16} className="text-texto-suave" aria-hidden="true" />
               <div>
@@ -353,7 +353,7 @@ export function EditorDeFormulario({ inicial, acoes, rotuloLimpar, perguntasTrav
                   disabled={salvando}
                   className={
                     principal
-                      ? 'inline-flex flex-1 cursor-pointer items-center justify-center gap-2 rounded-lg bg-aero-800 px-4 py-2.5 text-sm font-semibold text-sobre-cor shadow-cartao transition-colors hover:bg-aero-700 disabled:cursor-wait disabled:opacity-70'
+                      ? 'inline-flex flex-1 cursor-pointer items-center justify-center gap-2 rounded-lg bg-aero-800 px-4 py-2.5 text-sm font-semibold text-sobre-cor transition-colors hover:bg-aero-700 disabled:cursor-wait disabled:opacity-70'
                       : 'inline-flex flex-1 cursor-pointer items-center justify-center gap-2 rounded-lg border border-borda-forte bg-campo px-4 py-2.5 text-sm font-semibold text-aero-800 transition-colors hover:border-aero-400 disabled:cursor-wait disabled:opacity-70'
                   }
                 >

@@ -19,7 +19,7 @@ interface EdicaoNaoEncontradaProps {
 
 export function EdicaoNaoEncontrada({ mensagem, voltarPara }: EdicaoNaoEncontradaProps) {
   return (
-    <div className="bg-ficha fita mx-auto mt-4 max-w-md rounded-md border border-borda p-8 text-center shadow-cartao">
+    <div className="bg-ficha mx-auto mt-4 max-w-md rounded-md border border-borda p-8 text-center shadow-cartao">
       <FileQuestion size={32} className="mx-auto text-texto-suave" aria-hidden="true" />
       <p className="mt-3 font-medium text-aero-800">{mensagem}</p>
       <p className="mt-1 text-sm text-texto-suave">Pode ter sido excluído por outra pessoa.</p>

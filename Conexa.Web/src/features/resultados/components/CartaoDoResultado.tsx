@@ -59,7 +59,7 @@ export function CartaoDoResultado({ pergunta, numero, respostas }: CartaoDoResul
       aria-labelledby={`resultado-${pergunta.idPergunta}`}
     >
       <header className="flex items-start gap-3 border-b border-borda px-6 pt-5 pb-4">
-        <span className="grid size-7 shrink-0 place-items-center rounded-md bg-(--secao-media) text-sm font-semibold text-tinta">
+        <span className="grid size-7 shrink-0 place-items-center rounded-md bg-aero-100 text-sm font-semibold text-aero-800">
           {numero}
         </span>
         <div className="min-w-0">

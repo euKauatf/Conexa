@@ -166,13 +166,16 @@ A mesma função é usada no filtro e na ficha de Egressos, na contagem de públ
 
 ## 4. Visual
 
-A tela imita uma **pasta organizadora**: o menu é a lombada, as abas são divisórias coloridas e o conteúdo fica numa folha pontilhada. O papel faz parte da identidade: folhas empilhadas, plaquinhas, fichas inclinadas e post-its não devem sair em ajustes de layout. O tom é sério; nada de aparência de desenho animado.
+A tela imita uma **pasta organizadora**: menu lateral escuro, abas no topo e o conteúdo numa folha clara. O visual é limpo e institucional, com as cores da UGB. Não use pontilhado, textura, cartão inclinado nem post-it.
 
-- **Cada seção tem uma cor só dela**, no campo `cor` de [navegacao.ts](../Conexa.Web/src/app/navegacao.ts). Ela aparece no menu, nas abas e na divisória atrás da folha. As faixas em degraus mais ao fundo são as outras seções.
-- **Dentro da tela só entra a cor da seção atual**, em tons: plaquinha, post-its dos filtros, cabeçalho da tabela, fichas e números dos passos. Use `--secao`, `--secao-clara`, `--secao-media` e `--secao-escura`, definidos em `PastaLayout.module.css`. As exceções são as etiquetas, que têm cor própria, e os estados.
-- **Amarelo é recado:** avisos de edição e telas em construção.
-- **O conteúdo fica em papel liso (`bg-ficha`)** sobre a folha pontilhada. Os pontos somem atrás do título, para não atrapalhar a leitura.
-- Fonte mono só para código e atalhos, não para títulos pequenos.
+- **Cores da marca:** azul UGB `#0F2B5C` (títulos, botão principal e logo), ouro UGB `#F2A900` (avisos e destaques) e azul Conexão `#0077FF` (item escolhido, foco, passar o mouse). Texto e links usam um azul mais escuro (`aero-600`/`aero-700`), porque o `#0077FF` não tem contraste para texto pequeno.
+- **Moldura escura:** menu `#121B2A` e fundo `#1C2A40`, quase pretos. O azul UGB não vai no menu: em área grande fica saturado demais.
+- **Fundos:** folha `#F8FAFC`, cartões e tabelas `#FFFFFF`, bordas `#E2E8F0`.
+- **Cor por seção** (campo `cor` de [navegacao.ts](../Conexa.Web/src/app/navegacao.ts)): aparece na tarjinha do menu, na aba colorida e na faixa atrás da folha. O conteúdo da folha não usa essa cor.
+- **Abas coloridas** (`AtalhosDasSecoes`): são as outras seções, com o ícone do menu, e abrem com um clique. Somem em janelas com menos de 860 px. São um atalho para o mouse; teclado e leitor de tela usam o menu.
+- **Filtros com contagem:** contorno cinza; o ativo ganha contorno azul Conexão.
+- **Amarelo é aviso:** classe `recado`.
+- Fonte mono só para código e atalhos.
 - **Só há abas que levam a algum lugar.** Não desenhe abas de enfeite.
 - **As cinco listas usam a mesma estrutura:** `CabecalhoDaPagina`, `BarraDeFiltros` e `TabelaDaLista`. A meta é mostrar pelo menos 6 linhas em 1366 × 768.
 - O menu abre recolhido em janelas com menos de 1200 px.
@@ -181,30 +184,30 @@ A tela imita uma **pasta organizadora**: o menu é a lombada, as abas são divis
 |---|---|
 | [tokens.css](../Conexa.Web/src/styles/tokens.css) | Cores, fontes, tamanhos e sombras (tema escuro: pasta escura, folha clara) |
 | [tema-claro.css](../Conexa.Web/src/styles/tema-claro.css) | Troca os valores dos mesmos tokens |
-| [papel.css](../Conexa.Web/src/styles/papel.css) | Texturas e animações |
-| [PastaLayout.module.css](../Conexa.Web/src/app/layout/PastaLayout.module.css) | Lombada, abas e folha |
+| [componentes.css](../Conexa.Web/src/styles/componentes.css) | Classes `recado` e `rotulo`, e animações |
+| [PastaLayout.module.css](../Conexa.Web/src/app/layout/PastaLayout.module.css) | Menu lateral, abas e folha |
 
 ### Tokens
 
 | Token | Uso |
 |---|---|
-| `aero-50…900` | Azul-aço: títulos, botões, foco |
-| `pasta-50…700` | Amarelo ocre: destaques e avisos |
+| `aero-50…900` | Azuis da marca: `800` é o azul UGB e `500` é o azul Conexão |
+| `pasta-50…700` | Ouro: destaques e avisos; `400` é o ouro UGB |
+| `marca-azul`, `marca-ouro`, `marca-conexao` | Cores exatas da logo |
 | `papel`, `papel-2`, `papel-3`, `ficha` | Fundos de folha e cartão |
 | `campo` | Fundo de inputs e botões claros. Use no lugar de `bg-white` |
 | `sobre-cor` | Texto sobre botão escuro. Use no lugar de `text-white` |
-| `div-1…8` | Cores das divisórias, dos cartões e das etiquetas |
+| `div-1…8` | Cores das seções (menu, abas e faixas) e das etiquetas |
 | `ok`, `info`, `alerta`, `perigo`, `neutro` (e `-fundo`) | Estados |
 | `texto`, `texto-suave`, `borda`, `borda-forte` | Texto e linhas |
 | `text-mini` | Menor tamanho de texto (12 px) |
 
 Cor fixa quebra um dos temas. O tema fica em `data-tema` no `<html>` e na chave `conexa:tema` do `localStorage`; na primeira visita segue o sistema.
 
-### Classes de papel
+### Classes
 
-- `papel`, `ficha-papel`: fundo com textura. `papel-pontilhado`: a folha da página do egresso; a do painel fica em `PastaLayout.module.css`.
-- `post-it`: recado colado, na cor de `--cor-post-it` (amarelo por padrão). Usado nos filtros com contagem, na cor da seção, nos avisos de edição e nas telas em construção.
-- `pilha`: folha extra atrás. `fita`: pedaço de fita no topo. `rotulo`: plaquinha ao lado do título, com a contagem da lista ou o que está sendo feito, e na página de resposta do egresso.
+- `recado`: aviso amarelo, nos avisos de edição e nas telas em construção.
+- `rotulo`: selo ao lado do título, com a contagem da lista ou o que está sendo feito.
 - `entrar`, `entrar-linha`: animação de entrada, escalonada por `--ordem`. A redução de movimento do sistema é respeitada em `index.css`.
 
 ### Componentes compartilhados
@@ -214,8 +217,9 @@ Em `shared/components/`. Procure aqui antes de criar outro.
 | Componente | Para quê |
 |---|---|
 | `CabecalhoDaPagina` | Título, contagem, "Limpar filtros" e botão de criar |
-| `BarraDeFiltros` | Busca, listas de escolha, filtro suspenso e post-its com contagem |
+| `BarraDeFiltros` | Busca, listas de escolha, filtro suspenso e filtros rápidos com contagem |
 | `TabelaDaLista` | Moldura da tabela, carregamento, lista vazia e destaque da linha nova |
+| `LogoConexa` | Ícone da marca, no menu e na página do egresso. O mesmo desenho está em `public/favicon.svg` |
 | `FichaIndice` | Cartão com número, usado em Resultados |
 | `Paginacao` | Rodapé da tabela |
 | `SeletorDeChips` | Escolha múltipla curta |
@@ -235,6 +239,8 @@ Em `shared/components/`. Procure aqui antes de criar outro.
 ## 5. Egressos
 
 Consulta aos ex-alunos vindos do sistema acadêmico. É **somente leitura**: não há criar, editar, excluir nem importar no front.
+
+O botão "Novo disparo" ainda não faz nada.
 
 ### Arquivos
 
@@ -263,7 +269,7 @@ features/egressos/
 |---|---|---|
 | `listar(filtro, pagina)` | Página de `EgressoResumo` | Tabela |
 | `obterResumo(filtro)` | `total`, `totalGeral` e `porSituacao` | Contagem do título e chips de situação |
-| `obterOpcoes()` | Cursos, períodos letivos e etiquetas | Selects |
+| `obterOpcoes()` | Cursos, períodos letivos, etiquetas e disparos | Selects |
 | `obterFicha(idPessoa)` | `FichaEgresso` ou `null` | Gaveta |
 
 E-mail e telefone só vêm em `obterFicha`. A lista não os recebe, e deve continuar assim.
@@ -280,6 +286,8 @@ Filtro e página são lembrados ao ir para outra seção e voltar. Ficam só na 
 | `idCurso` | Um curso |
 | `idEtiqueta` | Quem se encaixa nas regras da etiqueta |
 | `contato` | Um dos três status abaixo |
+| `idDisparo` | Quem está num disparo. Com ele, o filtro e a coluna de contato consideram **só esse disparo** |
+| `unidade`, `turno`, `escolaridade` | Dados do curso. Ficam em "Mais filtros", junto com o disparo ([MaisFiltros.tsx](../Conexa.Web/src/features/egressos/components/MaisFiltros.tsx)) |
 | `periodoDe`, `periodoAte` | Intervalo inclusivo. Compara texto, então depende do formato `AAAA.S` |
 | `situacoes` | Uma ou mais; vazio significa todas |
 

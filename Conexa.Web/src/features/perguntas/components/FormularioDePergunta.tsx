@@ -211,7 +211,7 @@ export function FormularioDePergunta({
         </div>
 
         <aside className="entrar space-y-4 xl:sticky xl:top-0" style={{ '--ordem': 4 } as CSSProperties}>
-          <div className="fita rounded-lg border border-borda bg-ficha p-5 shadow-papel">
+          <div className="rounded-lg border border-borda bg-ficha p-5 shadow-papel">
             <p className="mb-4 text-xs font-semibold text-texto">Como o egresso vai ver</p>
             <PreviaPergunta
               texto={rascunho.texto}
@@ -233,7 +233,7 @@ export function FormularioDePergunta({
             <button
               type="submit"
               disabled={salvando}
-              className="inline-flex flex-1 cursor-pointer items-center justify-center gap-2 rounded-lg bg-aero-800 px-4 py-2.5 text-sm font-semibold text-sobre-cor shadow-cartao transition-colors hover:bg-aero-700 disabled:cursor-wait disabled:opacity-70"
+              className="inline-flex flex-1 cursor-pointer items-center justify-center gap-2 rounded-lg bg-aero-800 px-4 py-2.5 text-sm font-semibold text-sobre-cor transition-colors hover:bg-aero-700 disabled:cursor-wait disabled:opacity-70"
             >
               {salvando ? <LoaderCircle size={16} className="animate-spin" aria-hidden="true" /> : <Save size={16} aria-hidden="true" />}
               {salvando ? 'Salvando…' : textoBotao}

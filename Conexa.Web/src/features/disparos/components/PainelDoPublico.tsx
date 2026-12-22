@@ -31,13 +31,13 @@ function Contagem({ publico }: { publico: PublicoDoDisparo }) {
         <span className="text-sm text-texto-suave">{vaoReceber === 1 ? 'egresso vai receber' : 'egressos vão receber'}</span>
       </p>
 
-      <dl className="mt-4 space-y-1.5 border-t border-dashed border-borda-forte pt-4 text-sm">
+      <dl className="mt-4 space-y-1.5 border-t border-borda pt-4 text-sm">
         <Linha rotulo="No público das etiquetas" valor={encaixados} />
         <Linha rotulo="Já responderam (ficam de fora)" valor={jaResponderam} />
       </dl>
 
       {porCurso.length > 0 && (
-        <div className="mt-4 border-t border-dashed border-borda-forte pt-4">
+        <div className="mt-4 border-t border-borda pt-4">
           <p className="text-sm font-medium text-aero-800">Por curso</p>
           <ul className="mt-2 space-y-2.5">
             {porCurso.map((curso) => (
@@ -47,7 +47,7 @@ function Contagem({ publico }: { publico: PublicoDoDisparo }) {
                   <span className="font-medium text-texto tabular-nums">{curso.quantidade}</span>
                 </div>
                 <div className="mt-1 h-1.5 overflow-hidden rounded-full bg-papel-3" aria-hidden="true">
-                  <div className="h-full rounded-full bg-aero-500" style={{ width: `${(curso.quantidade / vaoReceber) * 100}%` }} />
+                  <div className="h-full rounded-full bg-aero-700" style={{ width: `${(curso.quantidade / vaoReceber) * 100}%` }} />
                 </div>
               </li>
             ))}
@@ -67,7 +67,7 @@ function Contagem({ publico }: { publico: PublicoDoDisparo }) {
 
 export function PainelDoPublico({ temEtiqueta, publico, atualizando, comErro, onTentarDeNovo }: PainelDoPublicoProps) {
   return (
-    <div className="fita rounded-lg border border-borda bg-ficha p-5 shadow-papel">
+    <div className="rounded-lg border border-borda bg-ficha p-5 shadow-papel">
       <p className="text-xs font-semibold text-texto">Quem vai receber</p>
 
       {!temEtiqueta ? (

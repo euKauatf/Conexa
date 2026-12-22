@@ -184,7 +184,7 @@ export function ResultadoFormularioPage() {
       </div>
 
       {resultado.protecao !== 'nenhuma' ? (
-        <div className="fita bg-ficha entrar mx-auto max-w-lg rounded-md border border-borda px-6 pt-8 pb-7 text-center shadow-cartao">
+        <div className="bg-ficha entrar mx-auto max-w-lg rounded-md border border-borda px-6 pt-8 pb-7 text-center shadow-cartao">
           <span className="mx-auto grid size-12 place-items-center rounded-full bg-pasta-100 text-pasta-700">
             <ShieldCheck size={24} aria-hidden="true" />
           </span>

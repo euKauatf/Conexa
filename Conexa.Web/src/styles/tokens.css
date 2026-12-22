@@ -1,66 +1,70 @@
 @theme static {
-  --color-aero-50: #f3f5f8;
-  --color-aero-100: #e2e8f0;
-  --color-aero-200: #c5d0de;
-  --color-aero-300: #9aabc2;
-  --color-aero-400: #6d84a3;
-  --color-aero-500: #4b6587;
-  --color-aero-600: #39506e;
-  --color-aero-700: #2b3f59;
-  --color-aero-800: #1f2f45;
-  --color-aero-900: #152133;
+  --color-marca-azul: #0f2b5c;
+  --color-marca-ouro: #f2a900;
+  --color-marca-conexao: #0077ff;
 
-  --color-pasta-50: #fbf7ee;
-  --color-pasta-100: #f3e9d2;
-  --color-pasta-200: #e8d6ad;
-  --color-pasta-300: #d9bf86;
-  --color-pasta-400: #c9a865;
-  --color-pasta-500: #b28d49;
-  --color-pasta-600: #93713a;
-  --color-pasta-700: #6f552d;
+  --color-aero-50: #f0f6fc;
+  --color-aero-100: #e1ecf7;
+  --color-aero-200: #c4d9ee;
+  --color-aero-300: #97b9dc;
+  --color-aero-400: #6594c6;
+  --color-aero-500: #0077ff;
+  --color-aero-600: #2a66a8;
+  --color-aero-700: #1f4e87;
+  --color-aero-800: #0f2b5c;
+  --color-aero-900: #0a1f44;
 
-  --color-papel: #fdfbf7;
-  --color-papel-2: #f6f1e6;
-  --color-papel-3: #eee6d3;
-  --color-ficha: #fffefa;
+  --color-pasta-50: #fffaeb;
+  --color-pasta-100: #fef1cc;
+  --color-pasta-200: #fde29a;
+  --color-pasta-300: #f8cd62;
+  --color-pasta-400: #f2a900;
+  --color-pasta-500: #c98c00;
+  --color-pasta-600: #966800;
+  --color-pasta-700: #6f4d00;
+
+  --color-papel: #ffffff;
+  --color-papel-2: #f8fafc;
+  --color-papel-3: #e9eff6;
+  --color-ficha: #ffffff;
   --color-campo: #ffffff;
   --color-sobre-cor: #ffffff;
-  --color-recado: #fbe9a6;
 
-  --color-div-1: #e58f83;
-  --color-div-2: #ecb070;
-  --color-div-3: #e8cd74;
-  --color-div-4: #95c78d;
-  --color-div-5: #7fc4b8;
-  --color-div-6: #88afdf;
-  --color-div-7: #a89ed9;
-  --color-div-8: #dfa0bc;
-  --color-estojo: #1f2633;
-  --color-estojo-escuro: #171c26;
-  --color-estojo-texto: #c5d0de;
-  --color-estojo-suave: #97a8bf;
+  --color-div-1: #ee8f7d;
+  --color-div-2: #ebb869;
+  --color-div-3: #e6cd78;
+  --color-div-4: #7dc99c;
+  --color-div-5: #74bfb6;
+  --color-div-6: #85afd9;
+  --color-div-7: #b59ce2;
+  --color-div-8: #e29cbb;
+  --color-estojo: #1c2a40;
+  --color-estojo-escuro: #121b2a;
+  --color-estojo-texto: #cbd5e1;
   --color-sobre-estojo: #ffffff;
   --color-estojo-realce: rgb(255 255 255 / 0.06);
-  --color-estojo-linha: rgb(255 255 255 / 0.14);
-  --color-tinta: #171c26;
-  --color-placa: #1f2633;
-  --color-sobre-placa: #fdfbf7;
+  --color-estojo-linha: rgb(255 255 255 / 0.12);
+  --color-item-ativo: #ffffff;
+  --color-sobre-item-ativo: #0f2b5c;
+  --color-divisoria: #dcebf8;
+  --color-tinta: #0f2b5c;
+  --color-linha-ativa: #f1f5f9;
 
-  --color-ok: #2f6b4b;
-  --color-ok-fundo: #e2f0e7;
-  --color-info: #33557d;
-  --color-info-fundo: #e1eaf5;
-  --color-alerta: #8a5a12;
-  --color-alerta-fundo: #f8ebcf;
-  --color-perigo: #9a3b2a;
-  --color-perigo-fundo: #f6e1dc;
-  --color-neutro: #55606e;
-  --color-neutro-fundo: #e9ecf0;
+  --color-ok: #17663f;
+  --color-ok-fundo: #e0f3e8;
+  --color-info: #1b55a8;
+  --color-info-fundo: #e0ecfd;
+  --color-alerta: #805700;
+  --color-alerta-fundo: #fef1cc;
+  --color-perigo: #b3261e;
+  --color-perigo-fundo: #fdeaea;
+  --color-neutro: #475569;
+  --color-neutro-fundo: #eef2f7;
 
-  --color-borda: #e4ddcd;
-  --color-borda-forte: #cfc4ab;
-  --color-texto: #1c2633;
-  --color-texto-suave: #4f5a67;
+  --color-borda: #e2e8f0;
+  --color-borda-forte: #cbd5e1;
+  --color-texto: #1e293b;
+  --color-texto-suave: #52627a;
 
   --font-sans: 'Geist Variable', 'Segoe UI', system-ui, sans-serif;
   --font-mono: 'Geist Mono Variable', ui-monospace, Consolas, monospace;
@@ -72,8 +76,12 @@
   --text-sm: 0.9375rem;
   --text-sm--line-height: 1.5;
 
-  --shadow-papel: 0 1px 0 var(--cor-brilho) inset, 0 1px 2px rgb(var(--cor-sombra) / 0.08), 0 8px 24px -12px rgb(var(--cor-sombra) / 0.25);
-  --shadow-cartao: 0 1px 2px rgb(var(--cor-sombra) / 0.06), 0 4px 12px -6px rgb(var(--cor-sombra) / 0.15);
+  --shadow-papel: 0 1px 2px rgb(15 43 92 / 0.06), 0 12px 28px -14px rgb(15 43 92 / 0.28);
+  --shadow-cartao: 0 1px 2px rgb(15 43 92 / 0.06);
 
   --radius-folha: 0.875rem;
+}
+
+:root {
+  --sombra-folha: 0 18px 40px -18px rgb(0 0 0 / 0.5);
 }

@@ -1,6 +1,7 @@
 import type { CSSProperties } from 'react'
-import { FolderOpen, Moon, PanelLeftClose, PanelLeftOpen, Sun } from 'lucide-react'
+import { Moon, PanelLeftClose, PanelLeftOpen, Sun } from 'lucide-react'
 import { NavLink } from 'react-router'
+import { LogoConexa } from '@/shared/components/LogoConexa'
 import { secoes } from '../navegacao'
 import { useTema } from '../tema'
 import { corDaSecao } from './useAbaAtiva'
@@ -17,13 +18,11 @@ export function Sidebar({ aberta, onAlternar }: SidebarProps) {
 
   return (
     <aside className={`${estilos.lombada} ${aberta ? '' : estilos.lombadaFechada}`}>
-      <div className="flex items-center gap-3 px-1.5">
-        <span className="grid size-10 shrink-0 place-items-center rounded-lg bg-pasta-300 text-tinta">
-          <FolderOpen size={20} />
-        </span>
+      <div className="flex items-center gap-3 px-0.5">
+        <LogoConexa />
         {aberta && (
           <span className="leading-tight">
-            <strong className="block text-[1.05rem] font-semibold tracking-tight text-sobre-estojo">Conexa</strong>
+            <strong className="block text-lg font-semibold tracking-tight text-sobre-estojo">Conexa</strong>
             <span className="text-xs text-estojo-texto">Egressos · UGB</span>
           </span>
         )}
@@ -51,11 +50,9 @@ export function Sidebar({ aberta, onAlternar }: SidebarProps) {
       </div>
 
       {aberta && (
-        <div className={estilos.portaEtiqueta}>
-          <div className={estilos.etiqueta}>
-            <span className="block text-xs text-texto-suave">Setor</span>
-            <strong className="block text-sm font-semibold">Marketing UGB</strong>
-          </div>
+        <div className={estilos.setor}>
+          <span className="block text-xs">Setor</span>
+          <strong className="block text-sm font-semibold text-sobre-estojo">Marketing UGB</strong>
         </div>
       )}
 

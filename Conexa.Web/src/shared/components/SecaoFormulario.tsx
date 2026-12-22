@@ -18,7 +18,7 @@ export function SecaoFormulario({ numero, titulo, descricao, extra, children }: 
       aria-labelledby={idTitulo}
     >
       <header className="flex flex-wrap items-start gap-3 border-b border-borda px-6 pt-5 pb-4">
-        <span className="grid size-7 shrink-0 place-items-center rounded-md bg-(--secao-media) text-sm font-semibold text-tinta">
+        <span className="grid size-7 shrink-0 place-items-center rounded-md bg-aero-100 text-sm font-semibold text-aero-800">
           {numero}
         </span>
         <div className="min-w-48 flex-1">

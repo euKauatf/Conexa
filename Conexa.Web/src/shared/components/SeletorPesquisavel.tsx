@@ -100,7 +100,7 @@ export function SeletorPesquisavel({ itens, selecionados, onChange, atributos, p
             const marcado = selecionados.includes(item.id)
             return (
               <li key={item.id}>
-                <label className="flex cursor-pointer items-start gap-3 px-3 py-2 transition-colors hover:bg-pasta-50">
+                <label className="flex cursor-pointer items-start gap-3 px-3 py-2 transition-colors hover:bg-linha-ativa">
                   <input
                     type="checkbox"
                     checked={marcado}

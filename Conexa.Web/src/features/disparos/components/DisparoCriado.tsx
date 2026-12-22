@@ -13,7 +13,7 @@ interface DisparoCriadoProps {
 export function DisparoCriado({ disparo, onCriarOutro }: DisparoCriadoProps) {
   return (
     <div role="status" className="entrar mx-auto max-w-xl">
-      <div className="fita relative rounded-lg border border-borda bg-ficha px-8 pt-9 pb-7 text-center shadow-papel">
+      <div className="rounded-lg border border-borda bg-ficha px-8 pt-9 pb-7 text-center shadow-papel">
         <span className="mx-auto grid size-14 place-items-center rounded-full bg-ok-fundo text-ok">
           <CircleCheck size={30} aria-hidden="true" />
         </span>

@@ -1,6 +1,5 @@
 import type { CSSProperties } from 'react'
 import { CircleAlert } from 'lucide-react'
-import { corDaDivisoria } from '@/app/layout/useAbaAtiva'
 import { TipoPergunta } from '@/domain'
 import { TextoRico } from '@/shared/components/TextoRico'
 import type { PerguntaParaResponder, RespostaDoEgresso } from '../types'
@@ -15,13 +14,13 @@ interface CampoDeRespostaProps {
 }
 
 const classeOpcao =
-  'flex min-h-12 cursor-pointer items-center gap-3 rounded-lg border border-borda-forte bg-campo px-3.5 py-3 text-[1.05rem] leading-snug text-texto sm:min-h-11 sm:py-2.5 sm:text-[0.95rem] transition-colors hover:border-aero-400 hover:bg-aero-50 has-checked:border-aero-700 has-checked:bg-aero-50 has-checked:shadow-[inset_3px_0_0_var(--color-aero-700)] has-focus-visible:outline-2 has-focus-visible:outline-div-6'
+  'flex min-h-12 cursor-pointer items-center gap-3 rounded-lg border border-borda-forte bg-campo px-3.5 py-3 text-[1.05rem] leading-snug text-texto sm:min-h-11 sm:py-2.5 sm:text-[0.95rem] transition-colors hover:border-aero-400 hover:bg-aero-50 has-checked:border-aero-700 has-checked:bg-aero-50 has-checked:shadow-[inset_3px_0_0_var(--color-aero-700)] has-focus-visible:outline-2 has-focus-visible:outline-aero-500'
 
 function Enunciado({ pergunta, numero }: Pick<CampoDeRespostaProps, 'pergunta' | 'numero'>) {
   return (
     <span className="flex items-start gap-3">
       <span
-        className="mt-0.5 grid size-7 shrink-0 place-items-center rounded-md bg-(--cor-pergunta) font-mono text-xs font-semibold text-tinta"
+        className="mt-0.5 grid size-7 shrink-0 place-items-center rounded-md bg-(--cor-pergunta) text-sm font-semibold text-aero-800"
         aria-hidden="true"
       >
         {numero}
@@ -104,7 +103,7 @@ function Nota({ pergunta, resposta, onChange }: CampoDeRespostaProps) {
               aria-label={rotulo(nota)}
               className="peer sr-only"
             />
-            <span className="grid h-12 place-items-center rounded-lg border border-borda-forte bg-campo font-mono text-lg font-semibold sm:h-11 sm:text-base text-aero-800 tabular-nums transition-colors peer-checked:border-aero-800 peer-checked:bg-aero-800 peer-checked:text-sobre-cor peer-focus-visible:outline-2 peer-focus-visible:outline-div-6 hover:border-aero-400 hover:bg-aero-50 peer-checked:hover:bg-aero-800">
+            <span className="grid h-12 place-items-center rounded-lg border border-borda-forte bg-campo text-lg font-semibold sm:h-11 sm:text-base text-aero-800 tabular-nums transition-colors peer-checked:border-aero-800 peer-checked:bg-aero-800 peer-checked:text-sobre-cor peer-focus-visible:outline-2 peer-focus-visible:outline-aero-500 hover:border-aero-400 hover:bg-aero-50 peer-checked:hover:bg-aero-800">
               {nota}
             </span>
           </label>
@@ -158,7 +157,7 @@ function TextoLivre({ pergunta, resposta, onChange, erro }: CampoDeRespostaProps
         placeholder="Sua resposta"
         className="block w-full resize-y rounded-lg border border-borda-forte bg-campo px-3.5 py-3 text-base text-texto outline-none sm:text-[0.95rem] placeholder:text-texto-suave/70 focus:border-aero-500 focus:ring-2 focus:ring-aero-100 aria-invalid:border-perigo"
       />
-      <p className="mt-1 text-right font-mono text-xs text-texto-suave sm:text-mini" aria-hidden="true">
+      <p className="mt-1 text-right text-xs tabular-nums text-texto-suave sm:text-mini" aria-hidden="true">
         {texto.length}/{LIMITE_TEXTO_LIVRE}
       </p>
     </div>
@@ -168,13 +167,10 @@ function TextoLivre({ pergunta, resposta, onChange, erro }: CampoDeRespostaProps
 export function CampoDeResposta(props: CampoDeRespostaProps) {
   const { pergunta, numero, erro } = props
   const idErro = `erro-${pergunta.idPergunta}`
-  const estilo = { '--ordem': numero, '--cor-pergunta': erro ? 'var(--color-perigo-fundo)' : corDaDivisoria(numero - 1) } as CSSProperties
-  const classeCartao = `entrar papel relative overflow-hidden rounded-xl border py-5 pr-3.5 pl-5 shadow-cartao transition-colors sm:pr-6 sm:pl-6 ${
+  const estilo = { '--ordem': numero, '--cor-pergunta': erro ? 'var(--color-perigo-fundo)' : 'var(--color-aero-100)' } as CSSProperties
+  const classeCartao = `entrar rounded-lg border bg-ficha py-5 pr-3.5 pl-5 shadow-cartao transition-colors sm:pr-6 sm:pl-6 ${
     erro ? 'border-perigo/50' : 'border-borda'
   }`
-  const barra = (
-    <span className={`absolute inset-y-0 left-0 w-1.5 ${erro ? 'bg-perigo' : 'bg-(--cor-pergunta)'}`} aria-hidden="true" />
-  )
   const mensagemDeErro = erro && (
     <p id={idErro} className="mt-3 flex items-center gap-1.5 text-[0.95rem] text-perigo sm:pl-10 sm:text-sm">
       <CircleAlert size={15} className="shrink-0" aria-hidden="true" />
@@ -185,7 +181,6 @@ export function CampoDeResposta(props: CampoDeRespostaProps) {
   if (pergunta.tipo === TipoPergunta.TextoLivre) {
     return (
       <div id={`pergunta-${pergunta.idPergunta}`} className={classeCartao} style={estilo}>
-        {barra}
         <label htmlFor={`resposta-${pergunta.idPergunta}`} className="mb-4 block">
           <Enunciado pergunta={pergunta} numero={numero} />
         </label>
@@ -205,7 +200,6 @@ export function CampoDeResposta(props: CampoDeRespostaProps) {
       aria-describedby={erro ? idErro : undefined}
       aria-invalid={erro ? true : undefined}
     >
-      {barra}
       <legend className="float-left mb-4 w-full">
         <Enunciado pergunta={pergunta} numero={numero} />
       </legend>

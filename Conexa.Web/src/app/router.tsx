@@ -75,7 +75,7 @@ const telas: RouteObject[] = [
 ]
 
 const erroDoEgresso = (
-  <PaginaDoEgresso aba="Aviso" cor="var(--color-div-1)">
+  <PaginaDoEgresso aba="Aviso" cor="var(--color-pasta-100)">
     <TelaComErro orientacao="Recarregue a página. O que você já respondeu neste aparelho continua guardado." />
   </PaginaDoEgresso>
 )

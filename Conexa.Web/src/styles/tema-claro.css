@@ -1,21 +1,13 @@
 [data-tema='claro'] {
-  --color-papel: #fffefb;
-  --color-papel-2: #faf6ec;
-  --color-papel-3: #f1ebdc;
+  --color-estojo: #e8edf4;
+  --color-estojo-escuro: #ffffff;
+  --color-estojo-texto: #41546f;
+  --color-sobre-estojo: #0f2b5c;
+  --color-estojo-realce: #f1f5f9;
+  --color-estojo-linha: #e2e8f0;
+  --color-item-ativo: #0f2b5c;
+  --color-sobre-item-ativo: #ffffff;
+  --color-divisoria: #c4d9ee;
 
-  --cor-sombra: 30 48 74;
-  --cor-luz-estojo: rgb(255 255 255 / 0.8);
-  --cor-trama-estojo: rgb(31 47 69 / 0.014);
-  --sombra-folha: 0 0 0 1px rgb(31 47 69 / 0.06), 0 18px 40px -22px rgb(31 47 69 / 0.4);
-  --sombra-divisoria: 0 -1px 2px rgb(31 47 69 / 0.12);
-  --sombra-item: 0 1px 3px rgb(31 47 69 / 0.16);
-
-  --color-estojo: #e6ebf2;
-  --color-estojo-escuro: #f4f6f9;
-  --color-estojo-texto: #2b3f59;
-  --color-estojo-suave: #50617a;
-  --color-sobre-estojo: #152133;
-  --color-estojo-realce: rgb(31 47 69 / 0.06);
-  --color-estojo-linha: rgb(31 47 69 / 0.14);
-  --color-placa: #2b3f59;
+  --sombra-folha: 0 0 0 1px rgb(15 43 92 / 0.08), 0 16px 36px -24px rgb(15 43 92 / 0.35);
 }

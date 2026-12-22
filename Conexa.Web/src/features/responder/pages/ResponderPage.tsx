@@ -30,10 +30,10 @@ export function ResponderPage() {
 
   const aba =
     enviado || dados?.situacao === 'respondido'
-      ? { aba: 'Recebido', cor: 'var(--color-div-4)' }
+      ? { aba: 'Recebido', cor: 'var(--color-ok-fundo)' }
       : dados?.situacao === 'encerrado' || dados?.situacao === 'invalido'
-        ? { aba: dados.situacao === 'encerrado' ? 'Encerrado' : 'Link', cor: 'var(--color-div-1)' }
-        : { aba: 'Formulário', cor: 'var(--color-div-3)' }
+        ? { aba: dados.situacao === 'encerrado' ? 'Encerrado' : 'Link', cor: 'var(--color-pasta-100)' }
+        : { aba: 'Formulário' }
 
   function conteudo() {
     if (link.isPending) return <Carregando />

@@ -20,6 +20,10 @@ export interface FiltroEgressos {
   situacoes: Situacao[]
   idEtiqueta?: number
   contato?: StatusContato
+  unidade?: Unidade
+  turno?: Turno
+  escolaridade?: Escolaridade
+  idDisparo?: number
 }
 
 export interface ResumoEgressos {
@@ -38,6 +42,7 @@ export interface OpcoesEgressos {
   cursos: { idCurso: number; nome: string }[]
   periodosLetivos: string[]
   etiquetas: EtiquetaDoEgresso[]
+  disparos: { idDisparo: number; nome: string }[]
 }
 
 export interface EnvioDoEgresso {
