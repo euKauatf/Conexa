@@ -3,6 +3,8 @@ using System.Collections.Generic;
 using System.Linq;
 using System.Text;
 using System.Threading.Tasks;
+using Conexa.Domain.Enum;
+
 
 namespace Conexa.Domain
 {
@@ -18,7 +20,7 @@ namespace Conexa.Domain
 
         public ICollection<EtiquetaCurso> Cursos { get; set; } = new List<EtiquetaCurso>();
         public ICollection<EtiquetaPeriodoLetivo> PeriodosLetivos { get; set; } = new List<EtiquetaPeriodoLetivo>();
-        public ICollection<EtiquetaSituacao> Situacoes { get; set; } = new List<EtiquetaSituacao>();
+        public ICollection<EtiquetaPeriodoLetivo> Situacoes { get; set; } = new List<EtiquetaPeriodoLetivo>();
         public ICollection<EtiquetaPergunta> Perguntas { get; set; } = new List<EtiquetaPergunta>();
         public ICollection<EtiquetaFormulario> Formularios { get; set; } = new List<EtiquetaFormulario>();
         public ICollection<DisparoEtiqueta> Disparos { get; set; } = new List<DisparoEtiqueta>();
