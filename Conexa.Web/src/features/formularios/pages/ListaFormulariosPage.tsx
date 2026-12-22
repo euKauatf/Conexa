@@ -1,6 +1,6 @@
 import { useState } from 'react'
 import { Link } from 'react-router'
-import { Archive, ArchiveRestore, ChartColumn, Clock, ListChecks } from 'lucide-react'
+import { Archive, ArchiveRestore, ChartColumn } from 'lucide-react'
 import { rotuloStatusFormulario, StatusFormulario } from '@/domain'
 import { EtiquetaVisual } from '@/features/etiquetas/components/EtiquetaVisual'
 import { AcoesDaLinha, classeBotaoDaLinha } from '@/shared/components/AcoesDaLinha'
@@ -14,6 +14,7 @@ import { LinhaDaLista, ListaVazia, SeloDeDestaque, TabelaDaLista } from '@/share
 import { TextoRico } from '@/shared/components/TextoRico'
 import { useDestaque } from '@/shared/hooks/useDestaque'
 import { plural } from '@/shared/utils/texto'
+import { MaisFiltros } from '../components/MaisFiltros'
 import { StatusFormularioBadge } from '../components/StatusFormularioBadge'
 import { useExcluirFormulario, useMudarStatusFormulario } from '../hooks/useEdicaoFormulario'
 import { useFiltroFormularios } from '../hooks/useFiltroFormularios'
@@ -28,7 +29,9 @@ const COLUNAS = [
   { titulo: 'Formulário' },
   { titulo: 'Status' },
   { titulo: 'Etiquetas' },
+  { titulo: 'Perguntas', centralizada: true },
   { titulo: 'Disparos', centralizada: true },
+  { titulo: 'Respostas', centralizada: true },
   { titulo: 'Criado em' },
   { titulo: 'Ações', oculta: true },
 ]
@@ -41,15 +44,15 @@ function opcoesDeDisparo(nunca?: number): { valor: UsoEmDisparos; rotulo: string
   ]
 }
 
-const formatoData = new Intl.DateTimeFormat('pt-BR', { day: '2-digit', month: 'short', year: 'numeric' })
+const formatoData = new Intl.DateTimeFormat('pt-BR', { day: '2-digit', month: '2-digit', year: '2-digit' })
 
 function formatarData(iso: string) {
-  return formatoData.format(new Date(iso)).replaceAll(' de ', ' ').replace('.', '')
+  return formatoData.format(new Date(iso))
 }
 
 export function ListaFormulariosPage() {
   const opcoes = useOpcoesFormulario()
-  const { filtro, pagina, temFiltro, filtrar, limparFiltros, mudarPagina } = useFiltroFormularios(opcoes.data?.etiquetas)
+  const { filtro, pagina, temFiltro, filtrar, limparFiltros, mudarPagina } = useFiltroFormularios(opcoes.data)
   const [paraExcluir, setParaExcluir] = useState<FormularioItem | null>(null)
   const destaque = useDestaque()
   const [aviso, setAviso] = useState(destaque?.mensagem ?? '')
@@ -149,6 +152,7 @@ export function ListaFormulariosPage() {
           onChange={(disparos) => filtrar('disparos', disparos)}
           opcoes={opcoesDeDisparo(resumo.data?.nuncaDisparados)}
         />
+        <MaisFiltros filtro={filtro} perguntas={opcoes.data?.perguntas ?? []} onFiltrar={filtrar} />
       </BarraDeFiltros>
 
       {isError && <FalhaAoCarregar mensagem="Não foi possível carregar os formulários." onTentarDeNovo={() => refetch()} />}
@@ -165,6 +169,7 @@ export function ListaFormulariosPage() {
         rotulo="Formulários"
         colunas={COLUNAS}
         carregando={isPending}
+        compacta
         vazio={
           data?.itens.length === 0 && (
             <ListaVazia
@@ -181,7 +186,7 @@ export function ListaFormulariosPage() {
           const arquivado = formulario.status === StatusFormulario.Arquivado
           return (
             <LinhaDaLista key={formulario.idFormulario} destacada={novo}>
-              <td className="max-w-md px-4 py-2.5">
+              <td className="min-w-52 py-2.5 pr-2.5 pl-4">
                 <p className="font-medium leading-snug text-aero-800">
                   {formulario.titulo}
                   {novo && <SeloDeDestaque>{destaque?.rotulo}</SeloDeDestaque>}
@@ -191,33 +196,36 @@ export function ListaFormulariosPage() {
                     <TextoRico texto={formulario.descricao} />
                   </p>
                 )}
-                <p className="mt-1.5 flex items-center gap-3 text-xs text-texto-suave">
-                  <span className="inline-flex items-center gap-1">
-                    <ListChecks size={13} aria-hidden="true" />
-                    {formulario.quantidadePerguntas} {formulario.quantidadePerguntas === 1 ? 'pergunta' : 'perguntas'}
-                  </span>
-                  {formulario.quantidadePerguntas > 0 && (
-                    <span className="inline-flex items-center gap-1">
-                      <Clock size={13} aria-hidden="true" />~{formulario.minutosEstimados} min
-                    </span>
-                  )}
-                </p>
               </td>
-              <td className="px-4 py-2.5">
+              <td className="px-2.5 py-2.5">
                 <StatusFormularioBadge status={formulario.status} />
               </td>
-              <td className="max-w-64 px-4 py-2.5">
+              <td className="px-2.5 py-2.5">
                 {formulario.etiquetas.length ? (
-                  <div className="flex flex-wrap gap-1.5">
+                  <div className="flex max-w-36 flex-wrap gap-1.5 min-[1440px]:max-w-56">
                     {formulario.etiquetas.map((e) => (
-                      <EtiquetaVisual key={e.idEtiqueta} titulo={e.titulo} cor={e.cor} />
+                      <span key={e.idEtiqueta} title={e.titulo} className="inline-flex max-w-full">
+                        <EtiquetaVisual titulo={e.titulo} cor={e.cor} />
+                      </span>
                     ))}
                   </div>
                 ) : (
                   <span className="text-xs text-texto-suave">Sem etiqueta</span>
                 )}
               </td>
-              <td className="px-4 py-2.5 text-center">
+              <td className="px-2 py-2.5 text-center whitespace-nowrap tabular-nums">
+                {formulario.quantidadePerguntas ? (
+                  <>
+                    <span className="font-medium text-texto">{formulario.quantidadePerguntas}</span>
+                    <span className="block text-mini text-texto-suave">~{formulario.minutosEstimados} min</span>
+                  </>
+                ) : (
+                  <span className="text-texto-suave" aria-label="nenhuma">
+                    —
+                  </span>
+                )}
+              </td>
+              <td className="px-2 py-2.5 text-center">
                 {formulario.quantidadeDisparos ? (
                   <>
                     <span className="font-medium tabular-nums text-texto">{formulario.quantidadeDisparos}</span>
@@ -233,7 +241,16 @@ export function ListaFormulariosPage() {
                   </span>
                 )}
               </td>
-              <td className="px-4 py-2.5 text-xs whitespace-nowrap text-texto-suave">{formatarData(formulario.dataCriacao)}</td>
+              <td className="px-2 py-2.5 text-center whitespace-nowrap text-texto-suave tabular-nums">
+                {formulario.enviosEntregues ? (
+                  <>
+                    <span className="font-medium text-texto">{formulario.respostasRecebidas}</span> de {formulario.enviosEntregues}
+                  </>
+                ) : (
+                  <span aria-label="nenhuma">—</span>
+                )}
+              </td>
+              <td className="px-2.5 py-2.5 whitespace-nowrap text-texto-suave tabular-nums">{formatarData(formulario.dataCriacao)}</td>
               <td className="w-px px-2 py-2">
                 <AcoesDaLinha
                   nome={formulario.titulo}

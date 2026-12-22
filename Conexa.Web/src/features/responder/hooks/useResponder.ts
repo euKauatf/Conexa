@@ -19,6 +19,6 @@ export function useEnviarRespostas(codigo: string) {
 
   return useMutation({
     mutationFn: (lista: RespostaDoEgresso[]) => respostas.enviar(codigo, lista),
-    onSuccess: () => queryClient.invalidateQueries({ queryKey: ['egressos'] }),
+    onSuccess: () => Promise.all(['egressos', 'formularios'].map((chave) => queryClient.invalidateQueries({ queryKey: [chave] }))),
   })
 }
