@@ -5,12 +5,12 @@
 }
 
 .lombada {
-  position: relative;
   display: flex;
   flex-direction: column;
   gap: 1.5rem;
   width: 16rem;
-  padding: 1.25rem 0.875rem 1rem;
+  padding: 1.125rem 0.875rem 1rem;
+  border-right: 1px solid var(--color-estojo-linha);
   background: var(--color-estojo-escuro);
   transition: width 0.2s ease;
 }
@@ -51,45 +51,31 @@
 
 .itemMenuAtivo,
 .itemMenuAtivo:hover {
-  background: var(--textura-papel), var(--cor-secao);
-  color: var(--color-tinta);
+  background: var(--color-item-ativo);
+  color: var(--color-sobre-item-ativo);
   font-weight: 600;
-  box-shadow: var(--sombra-item);
 }
 
 .itemMenuAtivo .corGaveta {
   visibility: hidden;
 }
 
-.portaEtiqueta {
-  padding: 0.35rem;
+.setor {
+  padding: 0.75rem 1rem;
   border: 1px solid var(--color-estojo-linha);
   border-radius: 0.5rem;
   background: var(--color-estojo-realce);
-}
-
-.etiqueta {
-  padding: 0.5rem 0.65rem;
-  border-radius: 0.3rem;
-  background: var(--textura-papel), var(--color-papel);
-  color: var(--color-texto);
-  line-height: 1.25;
+  color: var(--color-estojo-texto);
+  line-height: 1.35;
 }
 
 .corpo {
-  --secao: var(--cor-aba-ativa);
-  --secao-clara: color-mix(in oklab, var(--cor-aba-ativa) 14%, var(--color-ficha));
-  --secao-media: color-mix(in oklab, var(--cor-aba-ativa) 38%, var(--color-ficha));
-  --secao-escura: color-mix(in oklab, var(--cor-aba-ativa) 55%, var(--color-tinta));
   display: flex;
   flex: 1;
   flex-direction: column;
   min-width: 0;
   padding: 0.875rem 1.5rem 0.875rem;
-  background:
-    radial-gradient(ellipse at 50% -20%, var(--cor-luz-estojo), transparent 60%),
-    repeating-linear-gradient(45deg, var(--cor-trama-estojo) 0 2px, transparent 2px 4px),
-    var(--color-estojo);
+  background: var(--color-estojo);
 }
 
 .folhas {
@@ -101,67 +87,110 @@
   margin-top: 2.6rem;
 }
 
+.folhas::before {
+  content: '';
+  position: absolute;
+  inset: 0;
+  border-radius: var(--radius-folha);
+  background: var(--color-divisoria);
+  transform: translateY(-6px);
+}
+
 .divisoria {
   position: absolute;
   inset: 0 calc(var(--fundo) * 3px);
-  z-index: calc(20 - var(--fundo));
+  z-index: calc(-1 - var(--fundo));
   border-radius: var(--radius-folha);
-  background: var(--textura-papel), color-mix(in oklab, var(--cor), var(--color-estojo) calc(var(--fundo) * 4%));
-  box-shadow: var(--sombra-divisoria);
-  transform: translateY(calc(-7px - var(--fundo) * 4px));
+  background: color-mix(in oklab, var(--cor) 88%, var(--color-estojo));
+  box-shadow: 0 -1px 0 rgb(18 27 42 / 0.22);
+  transform: translateY(calc(-6px - var(--fundo) * 4px));
 }
 
 .abas {
   position: absolute;
-  bottom: calc(100% + 6px);
+  bottom: calc(100% + 5px);
   left: 1.75rem;
-  z-index: 30;
   display: flex;
   align-items: flex-end;
-  gap: 0.375rem;
+}
+
+.abasDaSecao {
+  position: relative;
+  z-index: 1;
+  display: flex;
+  align-items: flex-end;
+  gap: 0.25rem;
+}
+
+.atalhos {
+  display: flex;
+  align-items: flex-end;
+  isolation: isolate;
+  margin-left: -0.5rem;
+}
+
+.atalho {
+  position: relative;
+  z-index: var(--camada);
+  display: grid;
+  place-items: center;
+  width: 5.75rem;
+  height: 1.75rem;
+  margin-right: -0.5rem;
+  padding-left: 0.5rem;
+  border-radius: 0.5rem 0.6rem 0 0;
+  background: var(--cor);
+  box-shadow: 2px 0 3px rgb(18 27 42 / 0.28);
+  color: var(--color-tinta);
+  transition: height 0.15s ease-out;
+}
+
+.atalho:hover {
+  height: 2rem;
+}
+
+@media (max-width: 860px) {
+  .atalhos {
+    display: none;
+  }
 }
 
 .aba {
   display: grid;
   place-items: center;
   min-width: 7.5rem;
-  height: 2rem;
+  height: 2.1rem;
   padding: 0 1.25rem;
-  border-radius: 0.55rem 0.55rem 0 0;
-  background: var(--textura-papel), color-mix(in oklab, var(--cor-aba-ativa) 45%, var(--color-papel));
-  color: var(--color-tinta);
+  border-radius: 0.6rem 0.6rem 0 0;
+  background: color-mix(in oklab, var(--color-divisoria) 30%, var(--color-estojo));
+  color: var(--color-sobre-estojo);
   font-size: 0.875rem;
   font-weight: 500;
   white-space: nowrap;
-  box-shadow: var(--sombra-divisoria);
-  transition: height 0.18s cubic-bezier(0.16, 1, 0.3, 1);
+  transition: background 0.15s;
 }
 
 .aba:hover {
-  height: 2.15rem;
+  background: color-mix(in oklab, var(--color-divisoria) 45%, var(--color-estojo));
 }
 
 .abaAtiva,
 .abaAtiva:hover {
   height: 2.25rem;
-  background: var(--textura-papel), var(--cor-aba-ativa);
+  background: var(--color-divisoria);
+  color: var(--color-aero-800);
   font-weight: 650;
   cursor: default;
 }
 
 .folha {
   position: relative;
-  z-index: 40;
   height: 100%;
   overflow: auto;
   scrollbar-width: thin;
   scrollbar-color: var(--color-borda-forte) transparent;
   padding: 1.25rem 1.75rem 1.5rem;
-  background:
-    linear-gradient(180deg, var(--color-papel) 6.5rem, transparent 13rem),
-    radial-gradient(circle, var(--cor-ponto) 1px, transparent 1.5px) 0 0 / 20px 20px,
-    var(--color-papel);
-  background-attachment: local, local, scroll;
+  background: var(--color-papel-2);
   border-radius: var(--radius-folha);
   box-shadow: var(--sombra-folha);
 }

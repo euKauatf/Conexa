@@ -29,7 +29,7 @@ export function PreviaFormulario({ titulo, descricao, perguntas }: PreviaFormula
       ) : (
         <ol className="mt-5 space-y-5">
           {perguntas.map((pergunta, indice) => (
-            <li key={pergunta.idPergunta} className="flex gap-2.5 border-t border-dashed border-borda-forte pt-4 first:border-0 first:pt-0">
+            <li key={pergunta.idPergunta} className="flex gap-2.5 border-t border-borda pt-4 first:border-0 first:pt-0">
               <span className="text-sm leading-6 text-texto-suave tabular-nums">{indice + 1}.</span>
               <div className="min-w-0 flex-1">
                 <PreviaPergunta

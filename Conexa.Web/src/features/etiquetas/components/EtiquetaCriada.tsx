@@ -26,7 +26,7 @@ export function EtiquetaCriada({ etiqueta, opcoes, onCriarOutra }: EtiquetaCriad
 
   return (
     <div role="status" className="entrar mx-auto max-w-xl">
-      <div className="fita relative rounded-lg border border-borda bg-ficha px-8 pt-9 pb-7 text-center shadow-papel">
+      <div className="rounded-lg border border-borda bg-ficha px-8 pt-9 pb-7 text-center shadow-papel">
         <span className="mx-auto grid size-14 place-items-center rounded-full bg-ok-fundo text-ok">
           <CircleCheck size={30} aria-hidden="true" />
         </span>
@@ -40,7 +40,7 @@ export function EtiquetaCriada({ etiqueta, opcoes, onCriarOutra }: EtiquetaCriad
         </div>
         {etiqueta.descricao && <p className="mt-3 text-sm text-texto-suave">{etiqueta.descricao}</p>}
 
-        <dl className="mt-6 space-y-2 border-t border-dashed border-borda-forte pt-4 text-left text-sm">
+        <dl className="mt-6 space-y-2 border-t border-borda pt-4 text-left text-sm">
           {linhas.map(([termo, valor]) => (
             <div key={termo} className="flex justify-between gap-4">
               <dt className="text-texto-suave">{termo}</dt>
@@ -53,7 +53,7 @@ export function EtiquetaCriada({ etiqueta, opcoes, onCriarOutra }: EtiquetaCriad
           <button
             type="button"
             onClick={() => navigate('/etiquetas/lista', { state: { idDestaque: etiqueta.idEtiqueta, rotulo: 'Nova' } })}
-            className="inline-flex cursor-pointer items-center gap-2 rounded-lg bg-aero-800 px-4 py-2.5 text-sm font-semibold text-sobre-cor shadow-cartao transition-colors hover:bg-aero-700"
+            className="inline-flex cursor-pointer items-center gap-2 rounded-lg bg-aero-800 px-4 py-2.5 text-sm font-semibold text-sobre-cor transition-colors hover:bg-aero-700"
           >
             <List size={16} aria-hidden="true" />
             Ver na lista

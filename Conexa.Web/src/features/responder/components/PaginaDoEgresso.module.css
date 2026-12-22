@@ -1,20 +1,17 @@
 .mesa {
   min-height: 100dvh;
-  background:
-    radial-gradient(ellipse at 50% -10%, var(--cor-luz-estojo), transparent 55%),
-    repeating-linear-gradient(45deg, var(--cor-trama-estojo) 0 2px, transparent 2px 4px),
-    var(--color-estojo);
+  background: var(--color-estojo);
 }
 
 .pasta {
   position: relative;
   isolation: isolate;
-  margin-top: 2.6rem;
+  margin-top: 3.35rem;
 }
 
 .aba {
   position: absolute;
-  bottom: 100%;
+  bottom: calc(100% + 5px);
   left: 1.25rem;
   display: grid;
   place-items: center;
@@ -22,42 +19,26 @@
   height: 30px;
   padding: 0 1rem;
   border-radius: 0.55rem 0.55rem 0 0;
-  background: var(--textura-papel), var(--cor-aba);
+  background: var(--cor-aba);
   color: var(--color-tinta);
-  font-family: var(--font-mono);
-  font-size: 0.78rem;
+  font-size: 0.875rem;
   font-weight: 650;
-  letter-spacing: 0.04em;
-  text-transform: uppercase;
   white-space: nowrap;
-  box-shadow: inset 0 1px 0 rgb(255 255 255 / 0.5);
-}
-
-.abaDeTras {
-  position: absolute;
-  bottom: calc(100% + 7px);
-  left: 11.6rem;
-  width: 4.5rem;
-  height: 16px;
-  border-radius: 0.4rem 0.4rem 0 0;
-  background: var(--color-div-6);
-  box-shadow: inset 0 1px 0 rgb(255 255 255 / 0.5);
 }
 
 .divisoriaDeTras {
   position: absolute;
   inset: 0;
   z-index: -1;
-  border-radius: var(--radius-folha) var(--radius-folha) 0 0;
-  background: var(--textura-papel), var(--color-div-6);
-  filter: brightness(0.92);
-  transform: translateY(-7px);
+  border-radius: var(--radius-folha);
+  background: var(--cor-aba);
+  transform: translateY(-6px);
 }
 
 .folha {
   position: relative;
   padding: 1.5rem 0.75rem 1.75rem 1.5rem;
-  border-top: 6px solid var(--cor-aba);
+  background: var(--color-papel-2);
   border-radius: var(--radius-folha);
   box-shadow: var(--sombra-folha);
 }

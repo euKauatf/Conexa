@@ -1,4 +1,4 @@
-import { useEffect, useId, useRef, useState, type CSSProperties, type ReactNode } from 'react'
+import { useEffect, useId, useRef, useState, type ReactNode } from 'react'
 import { ChevronDown, Search } from 'lucide-react'
 
 const classeControle = 'h-10 rounded-lg border text-sm outline-none transition-colors focus-visible:border-aero-600 focus-visible:ring-2 focus-visible:ring-aero-200'
@@ -151,8 +151,6 @@ export function FiltroSuspenso({ rotulo, resumo, children }: FiltroSuspensoProps
   )
 }
 
-const INCLINACOES = [-0.7, 0.5, -0.4, 0.6]
-
 export interface ChipDeFiltro<T> {
   valor: T
   rotulo: string
@@ -176,11 +174,10 @@ export function ChipsDeFiltro<T extends string | number>({ rotulo, rotuloTodos, 
   }
 
   return (
-    <div role="group" aria-label={rotulo} className="flex flex-wrap gap-2.5">
-      <Chip ordem={0} rotulo={rotuloTodos} contagem={total} ativo={selecionados.length === 0} onClick={() => onChange([])} />
-      {opcoes.map((opcao, indice) => (
+    <div role="group" aria-label={rotulo} className="flex flex-wrap gap-2">
+      <Chip rotulo={rotuloTodos} contagem={total} ativo={selecionados.length === 0} onClick={() => onChange([])} />
+      {opcoes.map((opcao) => (
         <Chip
-          ordem={indice + 1}
           key={opcao.valor}
           rotulo={opcao.rotulo}
           contagem={opcao.contagem}
@@ -193,26 +190,22 @@ export function ChipsDeFiltro<T extends string | number>({ rotulo, rotuloTodos, 
 }
 
 interface ChipProps {
-  ordem: number
   rotulo: string
   contagem?: number
   ativo: boolean
   onClick: () => void
 }
 
-function Chip({ ordem, rotulo, contagem, ativo, onClick }: ChipProps) {
-  const estilo = { '--inclinacao': `${INCLINACOES[ordem % INCLINACOES.length]}deg` } as CSSProperties
-
+function Chip({ rotulo, contagem, ativo, onClick }: ChipProps) {
   return (
     <button
       type="button"
       aria-pressed={ativo}
       onClick={onClick}
-      style={estilo}
-      className={`post-it flex h-10 cursor-pointer items-center gap-2 px-3.5 text-left text-sm whitespace-nowrap transition-transform duration-200 hover:-translate-y-0.5 hover:rotate-0 ${
+      className={`flex h-10 cursor-pointer items-center gap-2 rounded-lg border px-3.5 text-sm whitespace-nowrap transition-colors ${
         ativo
-          ? 'font-semibold [--cor-post-it:var(--secao)] ring-[1.5px] ring-(--secao-escura)'
-          : 'rotate-(--inclinacao) [--cor-post-it:var(--secao-media)]'
+          ? 'border-aero-500 bg-aero-50 font-semibold text-aero-800 ring-1 ring-aero-500'
+          : 'border-borda-forte bg-campo text-texto hover:border-aero-500 hover:text-aero-800'
       }`}
     >
       {rotulo}

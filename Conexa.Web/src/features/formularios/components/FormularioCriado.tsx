@@ -24,7 +24,7 @@ export function FormularioCriado({ formulario, etiquetas, onCriarOutro }: Formul
 
   return (
     <div role="status" className="entrar mx-auto max-w-xl">
-      <div className="fita relative rounded-lg border border-borda bg-ficha px-8 pt-9 pb-7 text-center shadow-papel">
+      <div className="rounded-lg border border-borda bg-ficha px-8 pt-9 pb-7 text-center shadow-papel">
         <span className={`mx-auto grid size-14 place-items-center rounded-full ${publicado ? 'bg-ok-fundo text-ok' : 'bg-pasta-100 text-pasta-700'}`}>
           {publicado ? <CircleCheck size={30} aria-hidden="true" /> : <FilePen size={28} aria-hidden="true" />}
         </span>
@@ -55,7 +55,7 @@ export function FormularioCriado({ formulario, etiquetas, onCriarOutro }: Formul
           <button
             type="button"
             onClick={verNaLista}
-            className="inline-flex cursor-pointer items-center gap-2 rounded-lg bg-aero-800 px-4 py-2.5 text-sm font-semibold text-sobre-cor shadow-cartao transition-colors hover:bg-aero-700"
+            className="inline-flex cursor-pointer items-center gap-2 rounded-lg bg-aero-800 px-4 py-2.5 text-sm font-semibold text-sobre-cor transition-colors hover:bg-aero-700"
           >
             <List size={16} aria-hidden="true" />
             Ver na lista

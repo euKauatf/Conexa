@@ -2,7 +2,7 @@
 @import '@fontsource-variable/geist';
 @import '@fontsource-variable/geist-mono';
 @import './styles/tokens.css';
-@import './styles/papel.css';
+@import './styles/componentes.css';
 @import './styles/tema-claro.css';
 
 @layer base {
@@ -20,7 +20,7 @@
   }
 
   :focus-visible {
-    outline: 2px solid var(--color-div-6);
+    outline: 2px solid var(--color-marca-conexao);
     outline-offset: 2px;
   }
 

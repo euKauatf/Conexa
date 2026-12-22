@@ -125,7 +125,7 @@ export function FormularioDeResposta({ codigo, primeiroNome, dataLimite, formula
       </header>
 
       <div className="sticky top-0 z-10 -mx-1 rounded-lg border border-borda bg-papel/95 px-3 py-2 shadow-cartao backdrop-blur-sm">
-        <div className="flex items-center gap-3 font-mono text-xs tracking-[0.08em] sm:text-mini text-texto-suave uppercase">
+        <div className="flex items-center gap-3 text-xs text-texto-suave tabular-nums">
           <span className="hidden sm:inline">Progresso</span>
           <div
             role="progressbar"
@@ -136,7 +136,7 @@ export function FormularioDeResposta({ codigo, primeiroNome, dataLimite, formula
             className="h-2 flex-1 overflow-hidden rounded-full bg-papel-3"
           >
             <div
-              className="h-full rounded-full bg-[linear-gradient(90deg,var(--color-div-6),var(--color-div-5),var(--color-div-4))] transition-[width] duration-300"
+              className="h-full rounded-full bg-aero-700 transition-[width] duration-300"
               style={{ width: `${progresso}%` }}
             />
           </div>
@@ -157,7 +157,7 @@ export function FormularioDeResposta({ codigo, primeiroNome, dataLimite, formula
         />
       ))}
 
-      <div className="space-y-3 border-t border-dashed border-borda-forte pt-5">
+      <div className="space-y-3 border-t border-borda pt-5">
         {quantidadeDeErros > 0 && (
           <p role="alert" className="flex items-start gap-2 rounded-lg bg-perigo-fundo px-4 py-3 text-[0.95rem] text-perigo sm:text-sm">
             <CircleAlert size={17} className="mt-0.5 shrink-0" aria-hidden="true" />
