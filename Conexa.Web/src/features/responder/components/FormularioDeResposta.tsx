@@ -125,7 +125,7 @@ export function FormularioDeResposta({ codigo, primeiroNome, dataLimite, formula
       </header>
 
       <div className="sticky top-0 z-10 -mx-1 rounded-lg border border-borda bg-papel/95 px-3 py-2 shadow-cartao backdrop-blur-sm">
-        <div className="flex items-center gap-3 font-mono text-xs tracking-[0.08em] sm:text-[0.68rem] text-texto-suave uppercase">
+        <div className="flex items-center gap-3 font-mono text-xs tracking-[0.08em] sm:text-mini text-texto-suave uppercase">
           <span className="hidden sm:inline">Progresso</span>
           <div
             role="progressbar"
@@ -176,7 +176,7 @@ export function FormularioDeResposta({ codigo, primeiroNome, dataLimite, formula
         <button
           type="submit"
           disabled={enviar.isPending}
-          className="inline-flex h-12 w-full cursor-pointer items-center justify-center gap-2 rounded-lg bg-aero-800 px-7 text-base font-semibold sm:text-[0.95rem] text-white shadow-cartao transition-colors hover:bg-aero-700 disabled:cursor-wait disabled:opacity-70 sm:w-auto"
+          className="inline-flex h-12 w-full cursor-pointer items-center justify-center gap-2 rounded-lg bg-aero-800 px-7 text-base font-semibold sm:text-[0.95rem] text-sobre-cor shadow-cartao transition-colors hover:bg-aero-700 disabled:cursor-wait disabled:opacity-70 sm:w-auto"
         >
           {enviar.isPending ? <LoaderCircle size={18} className="animate-spin" aria-hidden="true" /> : <Send size={18} aria-hidden="true" />}
           {enviar.isPending ? 'Enviando…' : 'Enviar respostas'}

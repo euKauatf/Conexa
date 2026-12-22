@@ -3,7 +3,6 @@ import type { EscalaNota, TipoPergunta } from '@/domain'
 export interface PerguntaParaResponder {
   idPergunta: number
   texto: string
-  ajuda?: string
   tipo: TipoPergunta
   obrigatoria: boolean
   opcoes: string[]

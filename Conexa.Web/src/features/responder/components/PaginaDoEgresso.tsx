@@ -14,12 +14,12 @@ export function PaginaDoEgresso({ aba = 'Formulário', cor = 'var(--color-div-3)
     <div className={estilos.mesa}>
       <div className="mx-auto max-w-2xl px-2 pt-5 pb-10 sm:px-4 sm:pt-8">
         <header className="flex items-center gap-3 px-1">
-          <span className="grid size-10 shrink-0 place-items-center rounded-lg bg-div-2 text-estojo-escuro shadow-[inset_0_-3px_0_rgb(0_0_0/0.15)]">
+          <span className="grid size-10 shrink-0 place-items-center rounded-lg bg-div-2 text-tinta shadow-[inset_0_-3px_0_rgb(0_0_0/0.15)]">
             <FolderOpen size={20} aria-hidden="true" />
           </span>
           <span className="leading-tight">
-            <strong className="block text-[1.05rem] font-semibold tracking-tight text-white">UGB</strong>
-            <span className="font-mono text-[0.7rem] tracking-[0.12em] text-aero-300 sm:text-[0.65rem] uppercase">Pesquisa com egressos</span>
+            <strong className="block text-[1.05rem] font-semibold tracking-tight text-sobre-estojo">UGB</strong>
+            <span className="font-mono text-mini tracking-[0.12em] text-estojo-texto sm:text-mini uppercase">Pesquisa com egressos</span>
           </span>
         </header>
 
@@ -31,7 +31,7 @@ export function PaginaDoEgresso({ aba = 'Formulário', cor = 'var(--color-div-3)
           <span className={estilos.aba} aria-hidden="true">
             {aba}
           </span>
-          <main className={`${estilos.folha} papel-pautado`}>{children}</main>
+          <main className={`${estilos.folha} papel-pontilhado`}>{children}</main>
         </div>
       </div>
     </div>
