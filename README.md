@@ -1,61 +1,77 @@
-# Conexa — Acompanhamento de Egressos
+# Conexa
 
-API para acompanhar ex-alunos: envio de formulários, registro das respostas e geração de
-indicadores sobre **por que** os alunos encerraram o vínculo com a instituição.
+Pesquisas com ex-alunos, para uma universidade entender por que eles saem, curso a curso.
 
-## Arquitetura
+A equipe monta as perguntas e os formulários, escolhe quem vai receber e lê os resultados. O ex-aluno recebe um link e responde uma vez, sem criar conta.
+
+> **Em andamento.** O front-end funciona com dados fictícios. A API está sendo remodelada, e as duas partes ainda não estão ligadas.
+
+## Quem fez o quê
+
+| Parte | Pasta | Responsável |
+|---|---|---|
+| Front-end | `Conexa.Web` | Kauã Fernandes |
+| API e banco de dados | `Conexa.API` e projetos vizinhos | Colegas da equipe da API |
+
+## Front-end
+
+React 19, TypeScript, Vite, Tailwind CSS 4, React Router e TanStack Query.
+
+**Painel da equipe**
+
+- **Egressos:** lista com busca que aceita erro de digitação, filtros que se somam e a ficha de cada pessoa.
+- **Perguntas:** banco de perguntas reutilizáveis, com aviso quando já existe uma parecida.
+- **Formulários:** editor com até 40 perguntas. Depois do envio, as perguntas travam para não misturar respostas.
+- **Etiquetas:** definem o público por curso, período e situação.
+- **Disparos:** envio com prazo, sem repetir pessoa e sem incluir quem já respondeu. A lista de disparos ainda está em construção.
+- **Resultados:** gráficos e exportação em CSV, sem identificar ninguém.
+
+**Página do ex-aluno**
+
+- Abre pelo link individual e foi pensada para o celular.
+
+**Decisões que valem ver no código**
+
+- **Pronto para a API real:** cada tela conversa com uma interface. A troca dos dados fictícios acontece em [`services.ts`](Conexa.Web/src/app/services/services.ts).
+- **Uma pasta por assunto:** telas, componentes, consultas e regras de cada seção ficam juntos em `src/features`.
+
+### Rodar o front-end
+
+Precisa só do Node.js. Não depende da API nem de banco.
+
+```bash
+cd Conexa.Web
+npm install
+npm run dev
+```
+
+Abra `http://localhost:5173`. Os dados são inventados e voltam ao início quando a página é recarregada.
+
+## API
+
+.NET 8, Entity Framework Core e SQL Server.
 
 | Projeto | Responsabilidade |
 |---|---|
-| `Conexa.Domain` | Entidades (`Curso`, `Turma`, `Pessoa`, `Forms`, `RespostaForms`) e enums |
-| `Conexa.Application` | DTOs e regras de negócio (`CadastroService`, `FormsService`, `IndicadoresService`) |
-| `Conexa.Infra` | `ConexaDbContext` (EF Core + SQL Server) e migrations |
+| `Conexa.Domain` | Entidades e enums |
+| `Conexa.Application` | DTOs e regras de negócio (`CadastroService`) |
+| `Conexa.Infra` | `ConexaDbContext`, configurações e migrations |
 | `Conexa.CrossCutting` | Injeção de dependências (`AddConexa`) |
-| `Conexa.API` | Controllers REST + Swagger |
+| `Conexa.API` | Controllers REST, tratamento de erros e Swagger |
 
-## Fluxo
+Endpoints atuais:
 
-1. **Cadastro acadêmico** — cursos, turmas e egressos (`POST /api/egressos/importar` aceita lote e atualiza pela matrícula).
-2. **Formulário** — `POST /api/forms` cria a pesquisa (geral ou de um curso, com o link do Microsoft/Google Forms).
-3. **Envio** — `GET /api/forms/{id}/pendentes` gera a lista de quem ainda não respondeu;
-   `POST /api/forms/contatados` registra o envio.
-4. **Respostas** — `POST /api/forms/{id}/respostas` grava a resposta, identificando o egresso pela matrícula ou e-mail.
-   Pode ser chamado por Power Automate / Apps Script a cada envio do formulário.
-5. **Indicadores** — endpoints em `/api/indicadores`.
-
-### O que o formulário coleta
-
-- **Motivo principal** do desligamento (`MotivoDesligamentoEnum`): conclusão do curso, não se identificou com o curso,
-  insatisfação com a experiência acadêmica, dificuldade financeira, transferência, motivos pessoais, motivos profissionais,
-  dificuldades acadêmicas, mudança de carreira, saúde, mudança de cidade, incompatibilidade de horário, outros (com descrição).
-- **Motivos secundários** (opcional, múltipla escolha).
-- **Notas de 1 a 5**: satisfação geral, qualidade do ensino, corpo docente, infraestrutura, atendimento.
-- Recomendaria a instituição? Pretende retornar? Trabalha na área? Sugestões.
-
-## Indicadores
-
-Filtros comuns (query string): `idCurso`, `unidade`, `escolaridade`, `idForms`, `respondidoDe`, `respondidoAte`.
-
-| Endpoint | Retorno |
+| Endpoint | O que faz |
 |---|---|
-| `GET /api/indicadores/resumo` | total de egressos, contatados, respostas, taxa de resposta, formados, evadidos, taxa de evasão, distribuição por situação |
-| `GET /api/indicadores/motivos` | ranking de motivos (`somenteEvasao=true` exclui concluintes; `incluirSecundarios=true` soma os secundários) |
-| `GET /api/indicadores/cursos` | por curso: evasão, formados, taxa de resposta, motivo mais recorrente, satisfação média |
-| `GET /api/indicadores/cursos/motivos` | distribuição dos motivos dentro de cada curso |
-| `GET /api/indicadores/avaliacao` | médias das notas e percentuais de recomendação/retorno |
-| `GET /api/indicadores/evolucao` | respostas por mês |
-| `GET /api/indicadores/motivos/opcoes` | lista de motivos (para montar o formulário) |
+| `GET` e `POST /api/cursos` | Lista e cria cursos |
+| `GET /api/cursos/{idCurso}/turmas` | Turmas de um curso |
+| `GET` e `POST /api/turmas` | Lista e cria turmas |
+| `GET /api/egressos` | Lista egressos |
+| `POST /api/egressos/importar` | Importa um lote e atualiza pela matrícula |
 
-Os itens de contagem vêm no formato `{ codigo, descricao, quantidade, percentual }`, pronto para gráficos.
+As entidades de perguntas, formulários, etiquetas, disparos e respostas já estão no domínio. Os endpoints delas ainda não existem.
 
-**Definições**
-
-- *Evasão*: todo egresso cuja situação acadêmica não é `Formado` (Transferido, Trancado, Não renovado, Desistente).
-- *Situação acadêmica* (`Pessoa.Situacao`) vem do sistema acadêmico; *motivo* vem do que o egresso respondeu.
-  Os dois são guardados separadamente para permitir cruzar, por exemplo, “trancados por dificuldade financeira”.
-- Se um egresso responder mais de um formulário, os indicadores usam apenas a resposta mais recente.
-
-## Como rodar
+### Rodar a API
 
 Requisitos: .NET 8 SDK e SQL Server. Ajuste `ConnectionStrings:Conexa` em `Conexa.API/appsettings.json`.
 
@@ -69,4 +85,6 @@ Swagger: `http://localhost:5042/swagger`.
 
 ## Documentação
 
-- [Análise arquitetural e de segurança](docs/ARQUITETURA.md): diagnóstico, recomendações e plano de implementação.
+- [Como o Conexa funciona](docs/APLICACAO.md): telas, regras e organização do front-end.
+- [Análise de arquitetura e segurança](docs/ARQUITETURA.md): propostas para o back-end.
+- [Produto](PRODUCT.md): para quem é e por que existe.
