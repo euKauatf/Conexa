@@ -11,7 +11,7 @@ A equipe monta as perguntas e os formulários, escolhe quem vai receber e lê os
 | Parte | Pasta | Responsável |
 |---|---|---|
 | Front-end | `Conexa.Web` | Kauã Fernandes |
-| API e banco de dados | `Conexa.API` e projetos vizinhos | Colegas da equipe da API |
+| API e banco de dados | `Conexa.API` e projetos vizinhos | Ana Moresi |
 
 ## Front-end
 
